@@ -47,4 +47,4 @@ Implemented for real in [integrity-cli](../entities/integrity-cli.md)
 (`identity.py` — hand-rolled base58, verified against the reference `base58`
 package) and [integrity-sdk](../entities/integrity-sdk.md) (`did.py`).
 
-See [Interface Contract §4.1](../../INTERFACE_CONTRACT.md#41-did-document-producedconsumed-by-integrity-sdk-integrity-oracle).
+See [Interface Contract §4.1](../INTERFACE_CONTRACT.md#41-did-document-producedconsumed-by-integrity-sdk-integrity-oracle).

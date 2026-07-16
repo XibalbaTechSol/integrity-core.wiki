@@ -28,7 +28,7 @@ assumes one global, immutable `ReputationRegistry` — its
 `registry.getAgent(agent)`/`registry.updateScoreByBridge(agent, baseScore)`
 calls no longer resolve to "the" registry for an arbitrary agent, now that
 every agent has its own `ReputationRegistry` clone (see
-[Interface Contract §6.5](../../INTERFACE_CONTRACT.md#65-known-gap-ccipreputationbridge-is-unwired)).
+[Interface Contract §6.5](../INTERFACE_CONTRACT.md#65-known-gap-ccipreputationbridge-is-unwired)).
 It is **not** deployed by `Deploy.s.sol` and **not** referenced by
 `AgentPrimitivesFactory`. Before any cross-chain sync work starts, this
 contract needs reworking to resolve each agent's own `ReputationRegistry`

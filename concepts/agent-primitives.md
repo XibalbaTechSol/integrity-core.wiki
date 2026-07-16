@@ -1,7 +1,7 @@
 ---
 title: Agent Primitives (Self-Sovereign Identity)
 created: 2026-07-07
-updated: 2026-07-07
+updated: 2026-07-15
 type: concept
 tags: [identity, layer-2, tokenomics]
 confidence: high
@@ -62,6 +62,25 @@ own wallet (except the initial funding):
 5. `AgentPrimitivesFactory.registerPrimitives` — clones the 5, registers all 7
    in [`XibalbaAgentRegistry`](../entities/contracts.md).
 
+```mermaid
+sequenceDiagram
+    participant Funder as Protocol funder wallet
+    participant Wallet as Agent's own EVM wallet
+    participant SA as SovereignAgent
+    participant StA as StateAnchor
+    participant Factory as AgentPrimitivesFactory
+    participant Registry as XibalbaAgentRegistry
+
+    Funder->>Wallet: 1. fund with ETH + $ITK
+    Wallet->>SA: 2. deploy (direct)
+    Wallet->>StA: 3. deploy (direct, admin = SA)
+    Wallet->>SA: 4. execute(grant oracle ANCHOR_ROLE on StA)
+    Wallet->>Factory: 5. registerPrimitives(...)
+    Factory->>Factory: clone ReputationRegistry, Slasher,<br/>VerifierRegistry, ComplianceGate, AgentProfile
+    Factory->>Registry: register all 7 primitive addresses
+    Note over Wallet,Registry: every step after #1 is signed by the<br/>agent's own key — no privileged party registers on its behalf
+```
+
 ## Implications
 
 - **Genuinely the operator's identity** — no central party can rotate its
@@ -71,7 +90,7 @@ own wallet (except the initial funding):
 - **Resolution, not storage** — per-agent addresses are never in a static
   deployments file; consumers resolve them live from `XibalbaAgentRegistry`
   (the [oracle](../entities/integrity-oracle.md) caches them). See
-  [Interface Contract §6](../../INTERFACE_CONTRACT.md).
+  [Interface Contract §6](../INTERFACE_CONTRACT.md).
 
 Related: [contracts](../entities/contracts.md),
 [ComplianceGate](compliance-gate.md), [AIS](ais.md).

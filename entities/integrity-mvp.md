@@ -1,7 +1,7 @@
 ---
 title: integrity-mvp
 created: 2026-07-07
-updated: 2026-07-12
+updated: 2026-07-15
 type: entity
 tags: [infrastructure, sdk]
 confidence: high
@@ -19,6 +19,10 @@ source_files:
   - integrity-mvp/src/components/ConnectWalletButton.tsx
   - integrity-mvp/src/shared/SeededDataBadge.tsx
   - integrity-mvp/src/pages/*.tsx
+  - integrity-mvp/src/components/widgets/TriMetricWidget.tsx
+  - integrity-mvp/src/components/widgets/WidgetRegistry.tsx
+  - integrity-mvp/demo/src/integrity_demo/main.py
+  - integrity-mvp/demo/src/integrity_demo/userapi_bridge.py
   - integrity-mvp/scripts/seed_mock_data.py
   - integrity-mvp/.env.example
   - scripts/sync_abis.py
@@ -79,14 +83,14 @@ with real backend/chain wiring and a Notion-style drag-and-drop widget layout en
    `integrity-cli`/the new seed script — not assumed from response shape
    alone): `AgentContext` (was 3 hardcoded fake agents, now
    `oracle.listAgents()`), `AgentsPage` (real DID/tier/AIS/created_at),
-   `IntelligencePage` (new real leaderboard panel via
-   `oracle.getLeaderboard()`), `IdentityPage` (real DID + real ITK
-   balance/open-positions via `oracle.getWallet()`), `ExchangePage` (real
-   `oracle.listMarkets()` for the Active Markets list), `FinancePage`
-   (real ITK balance in the Token Wallet panel), `DashboardPage` (real AIS
-   distribution + high-integrity % computed from real agent scores).
-   Confirmed end-to-end via Playwright against the real running stack: a
-   real agent DID registered through `integrity-cli` appears verbatim in
+   `IntelligencePage` (new real   leaderboard panel via `oracle.getLeaderboard()`), `IdentityPage`
+   (real DID + real ITK balance/open-positions via
+   `oracle.getWallet()`), `ExchangePage` (real `oracle.listMarkets()` for
+   the Active Markets list), `FinancePage` (real ITK balance, real historical
+   transactions, and real agent allowances from `oracle.getWallet()`),
+   `DashboardPage` (real AIS distribution + high-integrity % computed from real
+   agent scores, live updated via `useOracleStream` SSE events). Confirmed
+   end-to-end via Playwright against the real running stack: a real agent DID registered through `integrity-cli` appears verbatim in
    the browser-rendered page, sourced from a captured real network
    response — not just "the build compiles."
 5. **Honest labeling for what's still simulated** — a new
@@ -118,30 +122,69 @@ with real backend/chain wiring and a Notion-style drag-and-drop widget layout en
    architecturally cannot be, a live browser toggle that itself seeds
    anything. `SettingsPage`'s new "Developer" panel shows this status plus
    a copyable seed command.
-8. **Notion-Style Block & Widget Dashboard Engine**: Refactored `DashboardPage.tsx` to utilize `react-grid-layout` as a dynamic, user-customizable dashboard engine. Created `WidgetRegistry.tsx` defining 7 modular widgets (AIS Distribution, Oracle Throughput, BCC Latency, Node Fleet, Security Events, Integrity Radar, and Dashboard Notes). Built a `WidgetWrapper.tsx` providing Notion-style drag handles (`⋮⋮`) and action menus to delete blocks. Enabled persistence by storing customized widget lists and layouts directly in LocalStorage, with a reset feature.
-9. **Wallet-interactive writes, for real (Phase 3, 2026-07-12)**: `ExchangePage`'s "Place Order" panel now performs a real two-transaction `IntegrityToken.approve` + `IntegrityMarket.enterPosition` flow (both routed through `SovereignAgent.execute` via `useSovereignAgentWrite`), gated on the connected wallet matching the selected agent's on-chain `controller`. `ShieldPage`'s Smart BAA registry now reads real `SmartBAAFactory.BAACreated` event logs (no oracle endpoint needed — a direct `getLogs` call) and wires real `sign()`/`revoke()` writes for the business-associate side. **`ClaimAgentModal` was fundamentally rewritten**, not just fixed: the previous "claim an agent via signature challenge" premise has no on-chain support at all — `SovereignAgent.rotateController()` is `onlyController`-gated, there is no mechanism for a third party to take over an agent, and the old code submitted a transaction using ERC-20 `approve`'s selector as if it were a claim call, silently swallowing the inevitable failure. The rewritten modal ("Verify Agent Control") does something real instead: resolves the on-chain controller from `XibalbaAgentRegistry`, compares it to the connected wallet, and has the user `personal_sign` a message as a "prove you hold this key now" confirmation — no fake API calls, no transaction that was never going to succeed. All three write paths verified against a real local anvil + oracle stack: a real `enterPosition` transaction moved a market's `outcome_staked` from 0 to a real non-zero value, confirmed via Playwright reading the post-transaction UI state from a real oracle HTTP response.
-10. **userapi auth, tests, and docs (Phases 4-6, 2026-07-12)**: `SettingsPage`'s login/register/API-key management (built by concurrent work referenced in item 7) verified end-to-end via Playwright against a real running `integrity-userapi` + isolated Postgres — register, then a real `POST /api-keys` call, confirmed by the key appearing in a subsequent real `GET /api-keys` re-fetch. Added real test infrastructure: `vitest` (9 unit tests — `oracle.ts` client request-shape assertions, `useSovereignAgentWrite`'s `execute()`-wrapping logic, `AgentContext`'s real-vs-old-hardcoded-fixture behavior, all with mocked network) and `@playwright/test` (`e2e/smoke.spec.ts`, 18 tests — all 16 routes zero-console-error, a real-network-response assertion on `AgentsPage`, wallet-connect-button presence — run against a real live backend+chain per this repo's testing philosophy, not mocked). Rewrote `integrity-mvp/README.md` from the default Vite scaffold into real project docs (setup, env vars, the wallet-interactive model, what's real vs. seeded, test commands).
+8. **Wallet-interactive writes, for real (Phase 3, 2026-07-12)**: `ExchangePage`'s "Place Order" panel now performs a real two-transaction `IntegrityToken.approve` + `IntegrityMarket.enterPosition` flow (both routed through `SovereignAgent.execute` via `useSovereignAgentWrite`), gated on the connected wallet matching the selected agent's on-chain `controller`. `ShieldPage`'s Smart BAA registry now reads real `SmartBAAFactory.BAACreated` event logs (no oracle endpoint needed — a direct `getLogs` call) and wires real `sign()`/`revoke()` writes for the business-associate side. **`ClaimAgentModal` was fundamentally rewritten**, not just fixed: the previous "claim an agent via signature challenge" premise has no on-chain support at all — `SovereignAgent.rotateController()` is `onlyController`-gated, there is no mechanism for a third party to take over an agent, and the old code submitted a transaction using ERC-20 `approve`'s selector as if it were a claim call, silently swallowing the inevitable failure. The rewritten modal ("Verify Agent Control") does something real instead: resolves the on-chain controller from `XibalbaAgentRegistry`, compares it to the connected wallet, and has the user `personal_sign` a message as a "prove you hold this key now" confirmation — no fake API calls, no transaction that was never going to succeed. All three write paths verified against a real local anvil + oracle stack: a real `enterPosition` transaction moved a market's `outcome_staked` from 0 to a real non-zero value, confirmed via Playwright reading the post-transaction UI state from a real oracle HTTP response.
+9. **userapi auth, tests, and docs (Phases 4-6, 2026-07-12)**: `SettingsPage`'s login/register/API-key management (built by work concurrent with this session, not itemized separately above) verified end-to-end via Playwright against a real running `integrity-userapi` + isolated Postgres — register, then a real `POST /api-keys` call, confirmed by the key appearing in a subsequent real `GET /api-keys` re-fetch. Added real test infrastructure: `vitest` (9 unit tests — `oracle.ts` client request-shape assertions, `useSovereignAgentWrite`'s `execute()`-wrapping logic, `AgentContext`'s real-vs-old-hardcoded-fixture behavior, all with mocked network) and `@playwright/test` (`e2e/smoke.spec.ts`, 18 tests — all 16 routes zero-console-error, a real-network-response assertion on `AgentsPage`, wallet-connect-button presence — run against a real live backend+chain per this repo's testing philosophy, not mocked). Rewrote `integrity-mvp/README.md` from the default Vite scaffold into real project docs (setup, env vars, the wallet-interactive model, what's real vs. seeded, test commands).
+10. **UI Validation and Agent Selection (2026-07-14)**: Resolved strict TypeScript compilation errors across `DashboardPage.tsx` and `FinancePage.tsx` that were preventing `npm run build` from succeeding. Fixed the agent selection logic by propagating `selectedAgentId` filtering from `AgentContext` to `DashboardPage` and `ChainOfThoughtPage`, ensuring the SSE streaming hooks correctly filter live OTLP and AIS data based on the active agent. Updated the `README.md` to comprehensively detail the MVP's structure and testing requirements, explicitly noting architectural gaps such as the lack of OTel telemetry aggregation and security event persistence in the Oracle backend.
+11. **UI Layout and Legacy Aesthetic Integration (2026-07-15)**: 
+    - `AgentsPage`: Extracted the `ClaimAgentModal` and `AgentOnboarding` workflows from isolated modals into prominent inline dashboard cards above the agents grid, significantly improving discoverability of the onboarding pipeline.
+    - `IdentityPage`: Fundamentally refactored to replicate the core layout and aesthetics of the legacy `integrity-dashboard` codebase. Replaced giant glassmorphism panels with a compact Agent Status Strip (DID, AIS, Tier, TEE), a dedicated Hero Bar, and a sub-navigation tab interface sorting components into `Identity & DID`, `Enclave & Security`, `Economic Capacity`, and `Credentials`. 
+    - `XNS`: Fully wired the `XNSSearchService` into the Identity page's UI layout.
+    - `ContractsPage`: Expanded the IDE workstation with full features: multi-tab editor for files, interactive build/deploy panel, and a dynamic "Deployed Contracts" inspector that generates interactive ABI buttons via source code regex analysis.
+
+## `TriMetricWidget` fixed 2026-07-15 — was the most severe fake-data surface in the dashboard
+
+The dashboard's "Tri-Metric Risk Analysis" panel badged itself "LIVE MODEL"
+while every number was fake: `avgAis` picked from 3 hardcoded magic
+constants, `blockedRate`/`riskExposure` literal strings with no
+computation, all 3 sparklines fabricated trend arrays — unlike every
+sibling in `WidgetRegistry.tsx`, which either fetched real data or
+disclosed via `SeededDataBadge`. Two of the three metrics are now real:
+**AIS Deficit** and **BCC Intent Violation Rate** fan out `oracle.getAis()`
+across every agent in the global `AgentContext` (same pattern the `gauge`
+widget already used) and average real `ais`/`components.compliance`. The
+third ("Smart BAA Value at Risk") stays honestly marked unavailable — no
+probability-of-leak model or network-wide staked-collateral index exists
+anywhere in this protocol (same conclusion independently reached for
+`ActuarialHub`, below). Two real runtime bugs were only caught by actually
+loading the dashboard against the live stack, not by `tsc`/`lint`/`build`:
+a KaTeX-remount render-storm that froze the browser tab (the 3 formula
+sub-components were redefined as new component types on every render —
+fixed by hoisting them to module scope) and a grid-height clipping bug
+once real content replaced the old sparkline decoration (`DEFAULT_LAYOUTS`
+bumped `h: 2` → `h: 3`). Re-verified via live screenshots against a real
+registered agent, not just a passing test suite.
 
 ## What is NOT done yet
 
 - `integrity-mvp/demo/` (the Python scenario-engine directory `make demo`
-  references) still does not exist on disk — a pre-existing, separately
-  tracked gap, unrelated to and not fixed by this session's `scripts/
-  seed_mock_data.py` (which is a much smaller, UI-testing-only tool, not a
-  4-persona narrative demo).
+  references) **now exists on disk** (as of 2026-07-15) — the prior version
+  of this bullet was stale. It's a real scenario engine (`integrity_demo`
+  package) that registers 4 persona agents and exercises a capital-
+  allocation tool-call loop against a live chain; as of 2026-07-15 it also
+  has an opt-in completion-callback bridge into `integrity-userapi`'s
+  `demo_runs` table (`userapi_bridge.py` — see
+  [integrity-userapi](integrity-userapi.md)). Still genuinely missing: no
+  UI trigger anywhere in this dashboard creates a `demo_runs` row or
+  launches this CLI process — it remains an operator-run script against
+  live Base Sepolia using a funder private key.
 - `ExchangePage`'s order-book/candlestick UI and `DashboardPage`'s
-  throughput/latency/node-fleet/security-event widgets remain honestly
-  seeded (`SeededDataBadge`) — no on-chain order book exists for a
-  pari-mutuel market, and no WSS/OTLP telemetry-streaming infra exists yet
-  (see root `PRODUCTION_GAPS.md`).
+  latency/node-fleet/security-event widgets remain honestly seeded
+  (`SeededDataBadge`) — no on-chain order book exists for a pari-mutuel
+  market, and no WSS/OTLP telemetry-streaming infra exists yet (see root
+  `PRODUCTION_GAPS.md`). **`throughput` is no longer in this list** — it
+  was wired to real `oracle.getTelemetryVolume`/`getOtelVolume` data
+  earlier this session; the claim that it was still seeded was stale.
 - `ShieldPage`'s "Propose BAA Contract" (creating a new BAA) is a disabled
   stub — it requires acting as the covered-entity persona, which this
   dashboard's single-connected-wallet model doesn't represent.
 - Bundle size: a single ~1.9MB JS chunk (KaTeX, Monaco, and the full wagmi/
   viem/@wagmi/core surface all ship in the main bundle) — noted by Vite's
   own build warning, not yet addressed with code-splitting.
+- **Architectural Gaps for Complete Data**: The Dashboard's Hero Metrics (throughput/latency) require an OTel metrics sink in `integrity-oracle` to aggregate tracing data. Security event alerts (blocked interactions) need event-sourcing in the Oracle to capture `bcc_middleware` policy evaluations. Transaction history requires retroactive USD pricing via an external price feed integration in the Oracle.
 
 Related: [integrity-oracle](integrity-oracle.md),
+[integrity-userapi](integrity-userapi.md) (the `demo/` scenario engine's
+completion-callback bridge target),
 [AIS API spec](../concepts/ais-api-spec.md) (the field-shape source of
 truth `oracle.ts` was verified against), [Agent Primitives](../concepts/agent-primitives.md)
 (the `SovereignAgent.execute` write convention).

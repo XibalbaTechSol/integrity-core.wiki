@@ -110,4 +110,4 @@ factory that deploys them, the shared registries, the `$ITK` token, the
 
 Related: [agent primitives](../concepts/agent-primitives.md),
 [ComplianceGate](../concepts/compliance-gate.md),
-[Interface Contract](../../INTERFACE_CONTRACT.md).
+[Interface Contract](../INTERFACE_CONTRACT.md).

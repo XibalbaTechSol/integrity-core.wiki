@@ -36,7 +36,7 @@ part of the old singleton-era prototype). None of this — the P2P layer,
 the message schemas, or the contract extensions — has been built against
 the current [IntegrityMarket](integrity-market.md)/`XibalbaAgentRegistry`
 architecture. Any future implementation should extend
-[Interface Contract §6.8](../../INTERFACE_CONTRACT.md#68-agent-contract-ownership-a-formal-protocol-primitive)'s
+[Interface Contract §6.8](../INTERFACE_CONTRACT.md#68-agent-contract-ownership-a-formal-protocol-primitive)'s
 agent-contract-ownership pattern rather than reviving the old contract.
 
 Related: [Integrity Market](integrity-market.md), [agent primitives](agent-primitives.md).

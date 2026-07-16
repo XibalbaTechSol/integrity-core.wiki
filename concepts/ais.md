@@ -24,7 +24,7 @@ verified for the reporting period, else `1.0`.
 This formula is computed in exactly one place (`integrity-oracle/scoring-core`
 per the package's own README once built) — other packages read it via the
 oracle's `GET /v1/agent/{id}/ais` endpoint rather than recomputing it. See
-[Interface Contract §4.3](../../INTERFACE_CONTRACT.md#43-agent-integrity-score-ais)
+[Interface Contract §4.3](../INTERFACE_CONTRACT.md#43-agent-integrity-score-ais)
 for the canonical definition. The four component *inputs* the SDK derives
 client-side before the oracle applies this formula are documented
 separately — see [Local Metrology](local-metrology.md), which also
@@ -59,14 +59,21 @@ low recomputation stored and scored — see
 `integrity-oracle/backend/tests/e2e.rs`.
 
 **Still open** (see `PRODUCTION_GAPS.md` §1a for the full list): the ZK boost is a
-period-wide boolean, not bound to a specific event's claim; no oracle-to-chain score push
-exists yet, so none of this has a live economic consumer today; TEE/Tier-3 attestation
-verification is real but unwired.
+period-wide boolean, not bound to a specific event's claim; TEE/Tier-3 attestation
+verification is real but unwired. The oracle-to-chain score push that used to be missing
+here now exists — `bcc_middleware`'s `app/reputation.py`/`scoring_loop.py` periodically
+pushes each agent's recomputed AIS to `ReputationRegistry.updateScore` and raises
+`Slasher.raiseDispute` on a flagged-telemetry threshold (see `PRODUCTION_GAPS.md` §1 and
+`docs/INTERFACE_CONTRACT.md` §7a) — this AIS trust hardening now has a live economic
+consumer.
 
 `AIS_final = min(S_calculated, Tier_ceiling)` — an identity-verification
 ceiling clamp — is a **`[PLANNED]`** design, not implemented in
 `scoring-core` today; see [Identity Ceiling](identity-ceiling.md).
 
-Related: [Behavioral Commitment Chain](bcc.md), [Integrity Oracle](../entities/integrity-oracle.md),
+Related: [Telemetry Ingestion Pipeline](telemetry-ingestion.md) (the full
+collection→batching→signing→oracle-pipeline writeup; this page covers only
+the formula + the server-side re-derivation trust model in depth),
+[Behavioral Commitment Chain](bcc.md), [Integrity Oracle](../entities/integrity-oracle.md),
 [Local Metrology](local-metrology.md), [AIS API — Versioned Wire Spec](ais-api-spec.md),
 [Identity Ceiling & Verification Ladder](identity-ceiling.md).

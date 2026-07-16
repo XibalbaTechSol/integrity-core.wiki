@@ -1572,3 +1572,293 @@
 - **Phase 4 — userapi auth, verified for real**: the concurrent work's `SettingsPage` login/register/API-key wiring was verified end-to-end against a real running `integrity-userapi` (its own isolated Postgres database, per the architecture's trust-domain separation) — real registration, then a real `POST /api-keys` call confirmed not by a UI string match but by the created key actually appearing in a subsequent real `GET /api-keys` re-fetch (a revoke button rendering for it), zero console errors throughout.
 - **Phase 5 — real test infrastructure, not stubs**: `vitest` + `@testing-library/react` added (`vitest@^4.1.10`, not the initially-chosen `^2.x`, which had an incompatible bundled-`vite` type conflict against this repo's `vite@8` — a real dependency-compatibility issue, not a config mistake, resolved by upgrading rather than working around). 9 unit tests: `services/oracle.test.ts` (asserts exact request URLs/query-param behavior against a mocked `fetch`, including the 404→`OracleError.status` path), `hooks/useSovereignAgentWrite.test.ts` (asserts the `execute()`-wrapping calldata shape, since this is the one pattern every write page depends on), `contexts/AgentContext.test.tsx` (asserts real-oracle-backed population replaces the old 3-agent hardcoded fixture). `@playwright/test` added as a proper dependency (previously only bare `playwright` was present, unused beyond an ad-hoc root `audit.cjs` screenshot script) with a real `playwright.config.ts` and `e2e/smoke.spec.ts` (18 tests: all 16 routes zero-console-error, a real-network-response assertion on `AgentsPage` that also asserts the old hardcoded fixture DID is genuinely gone, wallet-connect-button presence) — run against the real live local stack per this repo's testing philosophy, not a mocked network. All 9 vitest + 18 Playwright tests pass.
 - **Phase 6 — docs**: `integrity-mvp/README.md` rewritten from the untouched default Vite/React/TS/Oxlint scaffold into real project documentation (setup, every env var and what it does, the wallet-interactive on-chain-write model, an explicit real-vs-seeded page inventory, test commands and what each layer actually covers). `entities/integrity-mvp.md` and `WIKI_INDEX.md`'s summary line updated to match — the entity page's "What is NOT done yet" section, which previously listed wallet-interactive writes/userapi auth/tests as not built, is corrected; the only genuinely remaining gaps are `integrity-mvp/demo/` (pre-existing, separately tracked), the explicitly-seeded order-book/telemetry-widget panels, the disabled BAA-creation stub (no covered-entity persona modeled), and unaddressed JS bundle size.
+
+## [2026-07-14] update | Real-time SSE updates and dynamic wallet histories added to `integrity-mvp`
+- User requested deeper integration between the UI and the backend APIs to support agent wallets and real-time dashboard tracking.
+- **Backend / Schema extensions**: `WalletResponse` API was expanded to include full array DTOs for `transaction_history` (types: Send, Receive, Swap, Contract Deploy, etc.) and `allowances` (agent spending limits, amounts spent, and statuses). Updated `handlers.rs` and the cross-package contract `spec/ais-api/v1/openapi.yaml`.
+- **Real-time SSE (`/v1/stream`)**: Configured a `useOracleStream` React hook utilizing EventSource to pipe live `Telemetry`, `OTelSpan`, and `AisUpdate` frames into the MVP.
+  - `DashboardPage` dynamically subscribes to stream updates to update AIS score distributions and totals per agent in real-time, falling back on an initial REST fetch.
+  - `ChainOfThoughtPage` already uses the stream hook to render agent execution flow paths and telemetry graphs in real time.
+- **Dynamic Wallet / Finance UI**: `FinancePage` was upgraded from seeded transactions and allowances to properly hydrating its historical data tables directly from `oracle.getWallet` responses, reverting to seeded mocks only if not provided by the backend response. Integrated `recharts` to render a time-series portfolio AreaChart on the Finance view.
+- **Tests / Stability**: Cleaned up 19 TS6133 unused declaration issues throughout components (`Sidebar`, `HeroSection`, `FinancePage`, `LandingPage`, `WidgetRegistry`) ensuring a clean `tsc --noEmit` build, and properly restored double-backslash unescaped LaTeX strings to components using KaTeX parsing for metrics (e.g. `TriMetricWidget.tsx`, `LandingPage.tsx`).
+
+## [2026-07-14] update | MVP Build Fixes, Architecture Gap Analysis, and Documentation
+- Fixed strict TypeScript compilation errors across `DashboardPage.tsx`, `FinancePage.tsx`, and `LandingPage.tsx` that were blocking the production build (`npm run build`). Corrected state initialization variables, missing imports, and updated the `TRANSACTIONS` mock to correctly match `TransactionDto` interface (where `usd` is explicitly nullable instead of an empty string).
+- Ran an end-to-end QA pass and recognized that `integrity-mvp` explicitly relies on the real backend (`integrity-oracle` + Postgres + Anvil) and is architected specifically to throw network/console errors when these services are offline, preventing "silent mock" regressions in the Playwright E2E suite.
+- Replaced the scaffolded `README.md` with comprehensive documentation of the project architecture, dependencies, build/test commands, and explicitly documented **Architectural Gaps** (as requested by the user):
+  - **OTel Aggregation:** The Oracle needs an OTel metrics sink to provide the MVP with real-time throughput/latency figures.
+  - **Security Events:** The Oracle needs an event-sourcing layer to capture blocked `bcc_middleware` transactions.
+  - **Transaction USD Valuation:** Needs external price feed integration to populate retroactive USD portfolio values.
+
+## [2026-07-14] create+update | bcc_middleware CLAUDE.md written; interface-contract §4.2 schema drift closed; wiki caught up to the reputation-sync loop
+- Wrote `bcc_middleware/CLAUDE.md` (via `/init`), the package's first dedicated
+  Claude Code guidance file — commands, the fail-closed/best-effort request
+  pipeline, the reputation-sync loop, config resolution, and the integration
+  contracts a future session needs before touching schema/chain code.
+- **Real gap found and fixed while writing it, in `docs/INTERFACE_CONTRACT.md`
+  §4.2**: the canonical BCC Commitment JSON example still showed the original
+  6-field shape. `agent_public_key` (required) and `covered_entity_address`
+  (optional) have been real, signed, load-bearing fields in
+  `bcc_middleware/app/schemas.py`/`app/canonical.py` since an earlier
+  reconciliation cycle (already correctly reflected in
+  [`concepts/bcc.md`](concepts/bcc.md) and `entities/bcc_middleware.md`'s
+  "Reconciled previous cycle" section) — but the actual cross-package
+  contract doc, the one other packages are supposed to build against, never
+  caught up. Added both fields to the example plus prose explaining their
+  binding rules, and pinned `ensure_ascii=True` canonicalization explicitly
+  (previously implied only by the phrase "canonical JSON").
+- **Two smaller staleness bugs found and fixed in the same pass**:
+  `bcc_middleware/.env.example`'s `BAA_CONTRACT_NAME=SmartBAA` (the real
+  `app/config.py` default and the README both require `SmartBAAFactory` —
+  the per-pair `SmartBAA` escrow instances don't implement `isBAAActive`; a
+  fresh local setup following the example file would silently misconfigure
+  into `BAA_CANNOT_VERIFY`), and `app/canonical.py`'s module docstring, which
+  still described the pubkey/fingerprint binding as an open "INTEGRATION
+  FLAG" guess directly contradicting the real verification code three lines
+  below it — updated to state its actual ✅ RECONCILED status.
+- **Wiki gap found on follow-up** ("should we add this to wiki"): the
+  reputation-sync/slashing loop (`app/reputation.py` + `app/scoring_loop.py`,
+  new untracked files this cycle, already reconciled into
+  `docs/INTERFACE_CONTRACT.md` §7a and briefly noted in
+  [`concepts/ais.md`](concepts/ais.md) by earlier work) was never added to
+  the actual owning page, `entities/bcc_middleware.md`, or to
+  `WIKI_INDEX.md`'s summary line for it — the entity page's pipeline
+  description, "Reconciled this cycle" list, and `source_files` all predated
+  it. Added a full "Reconciled this cycle (2026-07-14)" section there
+  (loop mechanics, signer-key reuse rationale, why automated dispute-raising
+  is safe) plus the §4.2/`.env.example`/`canonical.py` fixes above.
+- **Test counts corrected everywhere they'd drifted**: actual current count
+  (`pytest --collect-only -q`, `opa test policies/`) is **75 pytest + 28 OPA
+  tests**, not the "49 + 12" figure `README.md`, `bcc_middleware/CLAUDE.md`
+  (this session's own new file), and `entities/bcc_middleware.md`'s "State"
+  section all still carried — the two new reputation-sync test files
+  (`test_reputation.py`, `test_scoring_loop.py`) plus additional OPA policy
+  tests had pushed the real numbers up without any of the three being
+  updated. Fixed in all three; `WIKI_INDEX.md`'s bcc_middleware line and
+  "Last updated" date bumped to match.
+
+## [2026-07-15] update+lint | Wiki-wide validation pass: mermaid diagrams added to the flow-heavy pages, several more stale facts found and fixed
+- User asked ("can you validate all wiki pages look good with plenty of
+  mermaid charts where appropriate") for a quality pass across the whole
+  wiki, not just the bcc_middleware-scoped work above. Read all 25 pages
+  (17 concepts + 8 entities) plus `index.md` and `WIKI_SCHEMA.md` directly
+  rather than delegating to subagents — this wiki's "no aspirational
+  content" rule means a cold agent told to "add plenty of charts" would be
+  likely to invent flows/relationships not actually in the code, which is
+  the exact failure mode this wiki exists to prevent.
+- **Baseline**: only 2 of 25+1 pages had a mermaid diagram going in
+  (`index.md`'s system-at-a-glance flowchart, `concepts/ais.md`'s scoring
+  data-flow diagram). A suspected dead link (`WIKI_INDEX.md`'s `guides/`
+  references) turned out to be a false alarm — checked from the wrong
+  working directory; `docs/guides/` does exist with both files.
+- **9 new mermaid diagrams added, each to a page with a real flow, state
+  machine, or multi-actor relationship to visualize (not decorative) —
+  short reference/formula/wire-schema pages and low-confidence `[PLANNED]`
+  stubs were deliberately left undiagrammed**:
+  - `concepts/agent-primitives.md` — `sequenceDiagram` of the 5-step
+    self-sovereign registration sequence.
+  - `concepts/bcc.md` — `sequenceDiagram` of the intercept/sign/bind/verify
+    flow (deliberately deferring circuit-breaker/OPA/BAA internals to
+    `entities/bcc_middleware.md`'s own diagram, per the schema's
+    no-duplication rule).
+  - `concepts/zkp.md` — `flowchart` splitting the pipeline into "real,
+    working today" vs. "documented gaps `[PLANNED]`" subgraphs, matching
+    the page's existing prose summary table 1:1 — the highest-value
+    addition, since this page's whole point is which stages are real vs.
+    disconnected and a table alone under-communicates the shape of the gap.
+  - `concepts/smart-baa.md` — `stateDiagram-v2` for the real
+    Proposed/Active/Disputed/Terminated state machine.
+  - `concepts/compliance-gate.md` — `flowchart` of the three independent
+    callers (`bcc_middleware`, `ComplianceGate`, `EHRGate`) all consulting
+    the same `SmartBAAFactory.isBAAActive` read.
+  - `concepts/testing-strategy.md` — `flowchart` of the 3-layer pyramid
+    (per-package → Playwright e2e → hosted CI `[NOT BUILT]`).
+  - `concepts/integrity-market.md` — `flowchart` of the market lifecycle
+    (deploy → AIS-gated `enterPosition` → `resolve` → `claimPayout`).
+  - `concepts/observability-vtl.md` — `flowchart` of the PHI redaction
+    pipeline (SDK `Redactor` → signed envelope → oracle `phi.rs` backstop).
+  - `entities/bcc_middleware.md` — `sequenceDiagram` of the reputation-sync/
+    dispute loop added earlier in this same session's work above; a
+    genuinely new flow, not a duplicate of the `bcc.md` diagram.
+- **More stale facts found and fixed while reading every page for real**
+  (this wiki's own Phase 4 "staleness audit" lint step, run for the first
+  time in a while against pages outside the bcc_middleware-focused work
+  above):
+  - `concepts/testing-strategy.md` had drifted furthest: contracts "148"
+    (real: 165), oracle "43 lib" (real: 54), sdk "66" (real: 97), cli "49"
+    (real: 57), bcc_middleware "49+12 OPA" (real: 75+28) — every count on
+    the page was behind what the other entity pages and `WIKI_INDEX.md`
+    already correctly said elsewhere; this page alone just never got the
+    memo across several prior update passes.
+  - `entities/integrity-cli.md` was internally self-contradictory: stated
+    "51 tests (50 always-run + 1 opt-in)" in one paragraph and "49 passed,
+    1 skipped" in another, neither matching the real, freshly-verified
+    count (`pytest --collect-only -q`: **57**). Fixed both mentions and
+    `WIKI_INDEX.md`'s matching line (previously said "56").
+  - `entities/integrity-zkp.md`'s "Related" line still read
+    "[ZKP concept](../concepts/zkp.md) *(not yet written — see queries)*"
+    — `concepts/zkp.md` has existed since 2026-07-07 and is one of the
+    most substantial pages in the wiki; this dangling note just never got
+    cleaned up when that page landed. Fixed to a normal link.
+  - `entities/integrity-mvp.md`'s "What actually exists now" numbered list
+    had a real duplicate: item 1 and item 8 both described the identical
+    Notion-style widget-dashboard feature (`WidgetRegistry.tsx`,
+    `WidgetWrapper.tsx`, LocalStorage persistence) in near-identical words
+    — apparently written by two separate append passes that didn't check
+    the existing list — with the numbering also skipping straight from 6
+    to 8. Deleted the duplicate item 8, renumbered 9-11 → 8-10, and fixed
+    a dangling "(built by concurrent work referenced in item 7)" note
+    (item 7 never existed in this list) — caught my own first attempt at
+    this fix mid-edit, which had wrongly attributed the referenced work to
+    "item 1" (the widget dashboard, unrelated to the `SettingsPage` auth
+    work the sentence actually describes); corrected to note the work was
+    concurrent and not separately itemized, rather than inventing a
+    specific wrong citation.
+- **Not changed**: `concepts/{merkle-batching,did,local-metrology,
+  ais-api-spec,identity-ceiling}.md` (formula/wire-schema/table-driven
+  pages where a diagram would be redundant, not clarifying) and
+  `concepts/{cross-chain-spec,a2a-negotiation-spec,zk-ml-spec}.md` (short
+  `[PLANNED]`/`confidence: low` stubs — diagramming an unbuilt design in
+  detail risks reading as more concrete than it is). `entities/{contracts,
+  integrity-oracle,integrity-sdk,integrity-userapi}.md` were read and
+  found accurate but not diagrammed — their natural diagrams would either
+  duplicate `index.md`'s system-at-a-glance flowchart or a concept page's
+  diagram already added above, which the schema's no-duplication rule
+  argues against.
+- All mermaid blocks hand-verified by eye against `concepts/ais.md`'s
+  existing (working) diagram's style — no local mermaid renderer exists in
+  this environment, so no automated render-check was possible; flag for a
+  human/agent with mermaid preview access to spot-check if any block looks
+  off.
+
+## [2026-07-15] update | UI improvements for legacy layouts and fleet management in MVP
+- **`IdentityPage`**: Redesigned to replicate the core legacy aesthetic from `integrity-dashboard`. Swapped massive glassmorphism panels for a compact, tab-based layout with a dedicated Hero Bar, an Agent Metric Strip (DID, AIS, Tier, TEE), and sub-navigation tabs mapping MVP data into `Identity & DID`, `Enclave & Security`, `Economic Capacity`, and `Credentials`. Replaced the stubbed "Launch Explorer" action with a functional, embedded `XNSSearchService` integration.
+- **`AgentsPage`**: Extracted the onboarding and control verification paths (`ClaimAgentModal`, `AgentOnboarding`) out of disconnected modals. They are now presented as prominent inline cards (`ClaimAgentCard`, `RegisterAgentCard`) above the global agents grid, heavily improving UX discoverability.
+- Updated `WIKI_INDEX.md` and `docs/wiki/entities/integrity-mvp.md` to reflect these major architectural layout adjustments, maintaining consistency between implementation and our "Wiki-as-Memory Loop".
+
+## [2026-07-15] update | Jules autonomous CI loop completed — auto-merge workflow + root AGENTS.md
+
+- **Context**: `ci.yml` already contained a `notify-jules-on-failure` job
+  (added in a prior session) that calls the Jules API (`POST
+  jules.googleapis.com/v1alpha/sessions`, `AUTO_CREATE_PR` mode) when any CI
+  job fails on `main`. That job was wired but incomplete — two missing pieces
+  kept the loop from being fully autonomous.
+- **`.github/workflows/auto-merge-jules.yml`** (new): fires on any PR opened
+  or updated by `jules-google[bot]`. Approves the PR via the Actions bot
+  (Jules cannot self-approve) and enables squash auto-merge via GitHub's
+  GraphQL `enablePullRequestAutoMerge` mutation. GitHub enforces the branch
+  protection rule's required status checks before the merge actually executes
+  — this workflow enables the merge, the CI gate prevents it from landing
+  until tests are green. Inline comments document the one-time repo setup
+  required (Settings → General "Allow auto-merge", branch protection required
+  checks for all 8 CI jobs).
+- **`AGENTS.md`** (new, repo root): Jules and other GitHub-integrated agents
+  read `AGENTS.md` from the repository root by convention. Prior to this, the
+  full protocol file was at `.agents/AGENTS.md` — a subdirectory Jules may
+  not scan. The new root file is a structured quick-start (package table,
+  test commands, 5 non-negotiable rules, Jules-specific task description, key
+  files list) that cross-references the full `.agents/AGENTS.md` rather than
+  duplicating it. No content in `.agents/AGENTS.md` was changed.
+- **No code changes** — infrastructure/CI only. No package test suites were
+  affected; no wiki entity pages required updating beyond this log entry.
+
+## [2026-07-15] update | Live stack wiring — oracle can now run against Base Sepolia
+
+- **Root cause of the gap**: `docker-compose.yml`'s `oracle-backend` service
+  had `RPC_URL` passthrough (`${RPC_URL:-http://host.docker.internal:8545}`)
+  but was missing `CHAIN_ID` and `DEPLOYMENTS_FILE` — so pointing `RPC_URL`
+  at Base Sepolia alone would still have left the oracle reading
+  `deployments.local.json` (default: `../deployments.local.json`) with chain
+  ID `31337`. The oracle's `ChainClient::connect` reads singleton/clone
+  addresses from the deployments file; without the right file it would call the
+  wrong contract addresses on the wrong chain.
+- **Fix** (`docker-compose.yml`, 2 lines added):
+  - `CHAIN_ID: ${CHAIN_ID:-31337}` — passthrough with local-anvil default
+  - `DEPLOYMENTS_FILE: ${DEPLOYMENTS_FILE:-../deployments.local.json}` —
+    passthrough with local default
+  Setting either in a root `.env` (or exported in the shell) now switches
+  the containerised oracle's target network without any code changes.
+- **`.env.example`** (new, repo root): documents the three vars that need to
+  change to switch networks (`RPC_URL`, `CHAIN_ID`, `DEPLOYMENTS_FILE`),
+  pre-populated with Base Sepolia values (`https://sepolia.base.org`,
+  `84532`, `../deployments.baseSepolia.json`), plus all signing-key vars the
+  demo/CLI need. `.env` is already gitignored (line 2 of `.gitignore`);
+  `.env.example` is already unignored (line 8). No new gitignore entries
+  required.
+- **Nothing else changed** — no Rust code, no migrations, no contract changes.
+  The oracle binary, its migrations, its on-chain read logic, and all 54 tests
+  are untouched.
+
+## [2026-07-15] update | Live agent registration & Dockerfiles setup
+
+- **Accomplishments**:
+  - **Dockerfiles** (created): Added `integrity-oracle/Dockerfile` (multi-stage Rust nightly build) and `integrity-mvp/Dockerfile` (Node 22) to enable `docker-compose` building.
+  - **Docker Compose Port Mappings**: Moved host Postgres port from `5432` to `5436` to avoid conflict with local postgres instances. Exposed `shared_preload_libraries=timescaledb` in `docker-compose.yml` to support the hypertable migrations.
+  - **Load-Balancer Lag Mitigation**: Added manual nonce tracking and 5-second propagation delays to `integrity-cli` to handle RPC latency/lag on public Base Sepolia gateways.
+  - **Agent Registration**: Bootstrapped and registered `xibalba-agent-02` on-chain (Base Sepolia) and cached it successfully in the live oracle (`did:integrity:7c7ecd09e7a89075749baaf73292f211003f49992fa7712f6d42496e967bea8b`).
+- **No changes to core contracts or logic** — all modifications are infrastructure, Docker config, or client resiliency-oriented. All test suites remain green.
+
+## [2026-07-15] update | IDE ContractsPage expansion
+- Expanded the IDE workstation in `integrity-mvp/src/pages/ContractsPage.tsx` with full features: multi-tab editor, interactive build/deploy panel, and a dynamic Deployed Contracts inspector that generates interactive ABI buttons via source code regex analysis.
+- Updated `integrity-mvp.md` entity wiki page to reflect these changes.
+
+## [2026-07-15] update | Retroactive wiki catch-up: AIS trust hardening, integrity-userapi §6, TriMetric fix — none previously logged
+
+A gap in this session's own read→work→write→lint discipline: several
+material changes landed earlier the same session (confirmed via `git log`
+predating this log entry) without the required Phase-3 wiki write. Caught
+up here rather than left silently undocumented — per `.agents/AGENTS.md`
+§3, "a previously-mocked component becomes a real implementation... is the
+single most important thing to keep truthful here," and none of the below
+had been captured.
+
+- **AIS server-side signal re-derivation** (`integrity-oracle/backend/src/derive.rs`,
+  new module) — closes a real spoofing vector: the oracle used to trust a
+  client's self-reported `derived_signals` blob inside the signed telemetry
+  envelope; it now independently recomputes entropy/grounding/sacrifice from
+  the same request's raw `otel_spans` content, and only its own
+  recomputation feeds AIS. Two real polarity/calibration bugs fixed at the
+  same call site: `performance_variance` was receiving the wrong polarity
+  (backwards for every agent), and `gpu_hours_verified` was being
+  double-log-compressed. `concepts/ais.md` already documented this (updated
+  2026-07-13) — this pass's gap was that `entities/integrity-oracle.md` and
+  the wiki index did not.
+- **`integrity-userapi` §6, all four tracked `PRODUCTION_GAPS.md` findings
+  closed**: developer API keys now actually authenticate requests (`X-API-Key`
+  header, `get_current_user_id`) — but minting/revoking a key stays
+  JWT-only, a deliberate scope decision to stop a leaked long-lived key from
+  perpetuating itself past its own revocation; JWTs are now revocable
+  (`jti` claim, `revoked_tokens` table, `POST /auth/logout`); login is now
+  rate-limited (`LoginRateLimiter`, mirrors `bcc_middleware`'s circuit
+  breaker); `demo_runs` gained a real `PATCH /demo/runs/{id}` completion
+  path plus an opt-in `integrity-mvp/demo/src/integrity_demo/userapi_bridge.py`
+  that reports real status back from the scenario engine. 51 userapi tests +
+  6 new demo-bridge tests, all real (Postgres/local HTTP server, no mocked
+  internals). No `entities/integrity-userapi.md` update made yet — flagged
+  as a follow-up, not done in this pass (scope was the telemetry docs
+  request that prompted this catch-up).
+- **`TriMetricWidget.tsx`** (dashboard) — was badged "LIVE MODEL" while
+  every number was fake (hardcoded thresholds, literal strings, fabricated
+  sparklines); the single most severe fake-data surface left in
+  `integrity-mvp`. Two of three metrics now real (network-wide AIS deficit
+  and BCC violation rate, fanned out from `oracle.getAis()`); the third
+  stays honestly marked unavailable (no risk model exists). Two real
+  runtime bugs only surfaced by actually loading the dashboard against the
+  live stack: a KaTeX-remount render-storm freeze (formula sub-components
+  were redefined every render) and a grid-height clipping bug — both fixed,
+  re-verified via live screenshots. Not yet reflected in
+  `entities/integrity-mvp.md` — follow-up.
+- **This entry's actual proximate cause**: creation of
+  [Telemetry Ingestion Pipeline](concepts/telemetry-ingestion.md), the
+  first page to document the full SDK-collection→batching→signing→oracle-
+  pipeline→AIS flow end to end (previously split, undocumented in the
+  connective parts, across `local-metrology.md`/`ais.md`/
+  `observability-vtl.md`). Along the way: fixed `observability-vtl.md`'s
+  now-stale claim that redaction ran unconditionally in
+  `openai_integrity.py`/`langchain_callback.py` (it's now `redact_phi`-gated,
+  defaulting to `False` — a real, deliberate behavior change, not a bug) in
+  both its prose and its mermaid diagram; updated `entities/integrity-sdk.md`
+  (test count 97→135, new redact_phi section, new source_files) and
+  `entities/integrity-oracle.md` (test count 54→80 lib + 9 e2e, new
+  `derive.rs`/`otlp.rs` sections, full API list); added cross-links from
+  `local-metrology.md`/`ais.md`. `WIKI_INDEX.md` page counter 25→26.
