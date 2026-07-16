@@ -24,8 +24,8 @@ clone) that connects a single agent to that vertical.
 
 Each agent's `ComplianceGate` declares its regulated vertical
 (`None` | `Healthcare`) and exposes one live read the
-[oracle](../entities/integrity-oracle.md) and
-[dashboard](../entities/integrity-mvp.md) can call without knowing Shield's
+[oracle](integrity-oracle.md) and
+[dashboard](integrity-mvp.md) can call without knowing Shield's
 internals:
 
 ```solidity
@@ -61,7 +61,7 @@ at access time.
 
 ## The closed loop
 
-The [BCC middleware](../entities/bcc_middleware.md) enforces the same BAA on-chain
+The [BCC middleware](bcc_middleware.md) enforces the same BAA on-chain
 before an agent even acts: a clinical [BCC commitment](bcc.md) carries a signed
 `covered_entity_address`, OPA flags it `requires_baa`, and the middleware calls
 `SmartBAAFactory.isBAAActive(coveredEntity, agent)` — failing closed if it can't
@@ -91,4 +91,4 @@ concern from this on-chain compliance gate — see
 `Redactor` design.
 
 Related: [agent primitives](agent-primitives.md),
-[BCC](bcc.md), [Smart BAA](smart-baa.md), [contracts](../entities/contracts.md).
+[BCC](bcc.md), [Smart BAA](smart-baa.md), [contracts](contracts.md).

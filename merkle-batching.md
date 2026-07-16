@@ -10,7 +10,7 @@ source_files:
 ---
 
 Batches of approved [BCC](bcc.md) commitments are anchored on-chain as a
-single Merkle root, verified by `StateAnchor.sol` in [contracts](../entities/contracts.md).
+single Merkle root, verified by `StateAnchor.sol` in [contracts](contracts.md).
 
 - Hash function: **keccak256** (not SHA-256) — cheap and native in the EVM,
   since the root is verified on-chain.
@@ -23,4 +23,4 @@ single Merkle root, verified by `StateAnchor.sol` in [contracts](../entities/con
 This is the one hashing convention every package touching Merkle
 trees/proofs (`contracts`, `integrity-oracle`, `bcc_middleware`) must share
 exactly — a mismatch here silently breaks proof verification. See
-[Interface Contract §4.4](../INTERFACE_CONTRACT.md#44-merkle-tree-convention-must-match-between-integrity-oracle-and-contracts).
+[Interface Contract §4.4](INTERFACE_CONTRACT.md#44-merkle-tree-convention-must-match-between-integrity-oracle-and-contracts).

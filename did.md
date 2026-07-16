@@ -31,8 +31,8 @@ document:
 
 **Fingerprint (load-bearing).** The `<fingerprint>` is the **full**
 `sha256(pubkey)` (64 hex chars) — not the raw key and not a truncation. This is
-consistent across [integrity-sdk](../entities/integrity-sdk.md) and
-[integrity-cli](../entities/integrity-cli.md), and it's why a
+consistent across [integrity-sdk](integrity-sdk.md) and
+[integrity-cli](integrity-cli.md), and it's why a
 [BCC commitment](bcc.md) must carry the public key separately (a hash can't be
 reversed to the key): the verifier binds the carried key by re-checking
 `sha256(pubkey) == fingerprint`.
@@ -43,8 +43,8 @@ by adding a CAIP-10 `blockchainAccountId` verification method
 (`eip155:<chainId>:<0xADDRESS>`, type `EcdsaSecp256k1RecoveryMethod2020`), so
 resolving the DID yields the agent's on-chain address.
 
-Implemented for real in [integrity-cli](../entities/integrity-cli.md)
+Implemented for real in [integrity-cli](integrity-cli.md)
 (`identity.py` — hand-rolled base58, verified against the reference `base58`
-package) and [integrity-sdk](../entities/integrity-sdk.md) (`did.py`).
+package) and [integrity-sdk](integrity-sdk.md) (`did.py`).
 
-See [Interface Contract §4.1](../INTERFACE_CONTRACT.md#41-did-document-producedconsumed-by-integrity-sdk-integrity-oracle).
+See [Interface Contract §4.1](INTERFACE_CONTRACT.md#41-did-document-producedconsumed-by-integrity-sdk-integrity-oracle).

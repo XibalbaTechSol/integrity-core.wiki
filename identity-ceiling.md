@@ -52,7 +52,7 @@ institutional one.
 | 1 — Sovereign | Proof-of-possession of a software key (what every agent has today) | 600 | **Server-verified and assigned at registration** (`SERVER_VERIFIED_TIER`); **consulted by `bcc_middleware`'s OPA gate** for clinical intent-types — but the AIS *ceiling* clamp itself is still not enforced |
 | 2 — Linked | DNS TXT record or social-account attestation | 850 | Not built |
 | 3 — Institutional | Remote TEE attestation + institutional audit | 1000 (uncapped credit) | Not built |
-| Developer API key (testnet convenience) | Issued by `integrity-userapi` (in progress, no wiki entity page yet — see [WIKI_INDEX.md](../WIKI_INDEX.md)) | Capped at 300 | Planned — its `ais_trust_ceiling` column exists in the schema today but isn't consulted by any live gate yet |
+| Developer API key (testnet convenience) | Issued by `integrity-userapi` (in progress, no wiki entity page yet — see [WIKI_INDEX.md](WIKI_INDEX.md)) | Capped at 300 | Planned — its `ais_trust_ceiling` column exists in the schema today but isn't consulted by any live gate yet |
 
 `AIS_final = min(S_calculated, Tier_ceiling)` — this clamp is not
 implemented anywhere in `scoring-core` today; the formula
@@ -74,7 +74,7 @@ in this rewrite is a software-held Ed25519/secp256k1 keypair (see
 credible mechanism: keys tethered to a real TEE/SGX enclave or an HSM (AWS
 KMS, FIPS 140-2 Level 3), verified via genuine remote attestation
 (AWS Nitro/Intel SGX), not a locally-computed hardware hash a host could
-freely fabricate. [integrity-sdk](../entities/integrity-sdk.md)'s
+freely fabricate. [integrity-sdk](integrity-sdk.md)'s
 `security/attestation.py` already implements real *verification* of AWS
 Nitro attestation documents against a published test fixture — proof
 *generation* needs real enclave hardware this environment doesn't have,

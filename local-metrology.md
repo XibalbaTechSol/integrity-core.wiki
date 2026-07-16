@@ -10,9 +10,9 @@ source_files:
   - integrity-sdk/integrity_sdk/integrations/openai_integrity.py
 ---
 
-The [Integrity SDK](../entities/integrity-sdk.md) is a **local metrology
+The [Integrity SDK](integrity-sdk.md) is a **local metrology
 apparatus**: rather than shipping raw reasoning content to
-[integrity-oracle](../entities/integrity-oracle.md) for scoring, it computes
+[integrity-oracle](integrity-oracle.md) for scoring, it computes
 first-pass [AIS](ais.md) input signals client-side, in
 `telemetry/derive.py`, and forwards only the derived numbers (plus a
 [redacted](observability-vtl.md) copy of the text, when needed for other
@@ -107,4 +107,4 @@ ideation, not documentation of current code.
 Related: [Telemetry Ingestion Pipeline](telemetry-ingestion.md) (the full
 collection→batching→signing→oracle-pipeline writeup this page's formulas
 feed into), [AIS](ais.md), [observability & VTL](observability-vtl.md),
-[integrity-sdk](../entities/integrity-sdk.md).
+[integrity-sdk](integrity-sdk.md).

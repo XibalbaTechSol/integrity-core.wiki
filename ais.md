@@ -13,7 +13,7 @@ source_files:
   - docs/INTERFACE_CONTRACT.md
 ---
 
-The composite trust score for an agent, computed by [Integrity Oracle](../entities/integrity-oracle.md):
+The composite trust score for an agent, computed by [Integrity Oracle](integrity-oracle.md):
 
 `AIS = (S_entropy*wE + S_grounding*wG + S_sacrifice*wS + S_compliance*wC) * ZK_boost`
 
@@ -24,7 +24,7 @@ verified for the reporting period, else `1.0`.
 This formula is computed in exactly one place (`integrity-oracle/scoring-core`
 per the package's own README once built) — other packages read it via the
 oracle's `GET /v1/agent/{id}/ais` endpoint rather than recomputing it. See
-[Interface Contract §4.3](../INTERFACE_CONTRACT.md#43-agent-integrity-score-ais)
+[Interface Contract §4.3](INTERFACE_CONTRACT.md#43-agent-integrity-score-ais)
 for the canonical definition. The four component *inputs* the SDK derives
 client-side before the oracle applies this formula are documented
 separately — see [Local Metrology](local-metrology.md), which also
@@ -74,6 +74,6 @@ ceiling clamp — is a **`[PLANNED]`** design, not implemented in
 Related: [Telemetry Ingestion Pipeline](telemetry-ingestion.md) (the full
 collection→batching→signing→oracle-pipeline writeup; this page covers only
 the formula + the server-side re-derivation trust model in depth),
-[Behavioral Commitment Chain](bcc.md), [Integrity Oracle](../entities/integrity-oracle.md),
+[Behavioral Commitment Chain](bcc.md), [Integrity Oracle](integrity-oracle.md),
 [Local Metrology](local-metrology.md), [AIS API — Versioned Wire Spec](ais-api-spec.md),
 [Identity Ceiling & Verification Ladder](identity-ceiling.md).

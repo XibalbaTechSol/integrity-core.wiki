@@ -16,7 +16,7 @@ source_files:
 
 The full picture — per-package unit/integration tests, `integrity-mvp`'s
 component tests, and the new real-browser E2E layer — lives in
-[`docs/TESTING.md`](../TESTING.md); this page is the wiki's pointer into
+[`docs/TESTING.md`](TESTING.md); this page is the wiki's pointer into
 it plus the facts worth having in the knowledge graph directly.
 
 ## Three layers
@@ -43,8 +43,8 @@ flowchart TB
    Postgres+Redis, a real `integrity-oracle` instance, one real seed agent
    registered through the real SDK flow). Local anvil only — never live
    Base Sepolia, for speed/cost/determinism (mirrors the convention
-   [Integrity SDK](../entities/integrity-sdk.md)'s and
-   [Integrity Oracle](../entities/integrity-oracle.md)'s own test suites
+   [Integrity SDK](integrity-sdk.md)'s and
+   [Integrity Oracle](integrity-oracle.md)'s own test suites
    already use).
 3. **Not yet built**: hosted CI. This repo has no git remote today, so
    there's nothing for GitHub Actions to trigger from — `make test`/`make
@@ -60,7 +60,7 @@ request/response actually works, which the mocked layer can't.
 
 ## Convention going forward
 
-As [integrity-mvp](../entities/integrity-mvp.md)'s dashboard pages get
+As [integrity-mvp](integrity-mvp.md)'s dashboard pages get
 built out (task #21 — Markets, Leaderboard, Wallet, Capital Allocation,
 Cognition, Identity, Shield, Landing), each page's Playwright spec ships in
 the same pass as the page, not backfilled later.

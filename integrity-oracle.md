@@ -21,9 +21,9 @@ source_files:
 ---
 
 The off-chain brain (Rust, Axum, Postgres, Redis, `alloy`): it ingests agent
-telemetry, computes the [Agent Integrity Score](../concepts/ais.md), and
+telemetry, computes the [Agent Integrity Score](ais.md), and
 independently verifies agents' on-chain state — including, as of this pass, the
-[market/application layer](../concepts/agent-primitives.md) (§6.9) — so nothing
+[market/application layer](agent-primitives.md) (§6.9) — so nothing
 downstream has to trust an agent's own word. Per §6.10 of the interface contract,
 this is the **only** backend that ever reads on-chain state.
 
@@ -62,7 +62,7 @@ GET  /healthz
 Full request-pipeline order for `POST /v1/telemetry/ingest` (PHI scan →
 agent lookup → rate limit → signature → server-side re-derivation → ZK →
 compliance → nonce replay → storage):
-[Telemetry Ingestion Pipeline](../concepts/telemetry-ingestion.md).
+[Telemetry Ingestion Pipeline](telemetry-ingestion.md).
 
 ### `GET /v1/agent/{id}/telemetry`, `GET /v1/agent/{id}/traces`
 
@@ -71,7 +71,7 @@ Real history queries returning lists of past telemetry events and judge traces r
 
 **The honesty crux:** `POST /v1/agent/register` independently calls
 `XibalbaAgentRegistry.resolveDID` and rejects (`400`) if the client's claimed
-[7 primitives](../concepts/agent-primitives.md) don't match on-chain state. This
+[7 primitives](agent-primitives.md) don't match on-chain state. This
 is what makes "the chain is the source of truth" real, not decorative.
 Request body (`RegisterAgentRequest`, `handlers.rs`): `did` (required — not
 `agent_id`), `did_document`, `primitives` (exactly the 7 `PrimitiveSetDto`
@@ -140,7 +140,7 @@ server-side from the same signed request's raw `otel_spans` content
 (`backend/src/derive.rs`, mirroring `integrity_sdk/telemetry/derive.py`'s
 algorithms closely enough that results agree), and derives compliance
 separately via a live on-chain "wins" check. Only the oracle's own
-recomputation feeds `telemetry_events`/[AIS](../concepts/ais.md) — the
+recomputation feeds `telemetry_events`/[AIS](ais.md) — the
 client's claim is stored purely as an audit-trail comparison. Two
 polarity/calibration bugs were fixed at this exact call site in the same
 pass: `performance_variance` was receiving the SDK's stability-score
@@ -151,8 +151,8 @@ index, removing a double-log-compression that capped max-sacrifice agents
 around ~100/1000 instead of ~1000. Full pipeline-order writeup (this is
 step 5 of an 11-step ordered handler sequence — PHI scan, agent lookup,
 rate limit, and signature verification all run first):
-[Telemetry Ingestion Pipeline](../concepts/telemetry-ingestion.md). Formula
-and trust-model detail: [AIS](../concepts/ais.md).
+[Telemetry Ingestion Pipeline](telemetry-ingestion.md). Formula
+and trust-model detail: [AIS](ais.md).
 
 ### The OTLP/gRPC path (`otlp.rs`) — separate from telemetry_events, unauthenticated
 
@@ -207,7 +207,7 @@ this client failing to even connect.
 
 ## Anchoring
 
-Telemetry leaves batched into a keccak256 [Merkle tree](../concepts/merkle-batching.md);
+Telemetry leaves batched into a keccak256 [Merkle tree](merkle-batching.md);
 because `StateAnchor` is per-agent, the same epoch root is submitted to each
 participating agent's own `StateAnchor` clone — a documented gas tradeoff.
 
@@ -253,7 +253,7 @@ scored, never the client's claim.
 out of scope for this task; the light e2e above proves the real binding/parse/handler
 path without that heavier setup.
 
-Related: [Telemetry Ingestion Pipeline](../concepts/telemetry-ingestion.md),
-[AIS](../concepts/ais.md),
-[agent primitives](../concepts/agent-primitives.md),
-[Interface Contract](../INTERFACE_CONTRACT.md).
+Related: [Telemetry Ingestion Pipeline](telemetry-ingestion.md),
+[AIS](ais.md),
+[agent primitives](agent-primitives.md),
+[Interface Contract](INTERFACE_CONTRACT.md).

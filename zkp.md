@@ -54,7 +54,7 @@ contract is still named "UltraPlonk"). Pinned versions: `nargo`
 The one real circuit is `integrity-zkp/src/main.nr` — a **key/intent binding
 proof**, not a proof about AIS computation or any behavioral-metric
 arithmetic. Full formula and domain-tag detail lives on
-[integrity-zkp](../entities/integrity-zkp.md); summarized here only for
+[integrity-zkp](integrity-zkp.md); summarized here only for
 pipeline context: given a private `secret_key` (KDF'd off-circuit from the
 agent's real Ed25519 seed) and a private `intent_payload_hash` (the BCC
 object's SHA-256 `intended_state_hash`, reduced to a `Field`), the circuit
@@ -262,7 +262,7 @@ flowchart LR
 | Oracle `zk_proof_verified` field | Self-reported telemetry flag, not a recomputed proof check |
 | Oracle `onchain_zk_boost_consistent` field | Real on-chain read (`isZkBoosted` via `alloy`), but only ever detects disagreement — can't currently observe `true` given the gaps above |
 
-See [Interface Contract §5](../INTERFACE_CONTRACT.md#5-zero-knowledge-proving-pipeline-must-be-real-end-to-end)
-for the pipeline's original spec, and [integrity-zkp](../entities/integrity-zkp.md)
+See [Interface Contract §5](INTERFACE_CONTRACT.md#5-zero-knowledge-proving-pipeline-must-be-real-end-to-end)
+for the pipeline's original spec, and [integrity-zkp](integrity-zkp.md)
 for the concrete hash-function/domain-separation decisions every consumer
 must replicate exactly.

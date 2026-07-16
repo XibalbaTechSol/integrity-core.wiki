@@ -25,11 +25,11 @@ fund the agent's own EVM wallet → mint testnet $ITK → deploy `SovereignAgent
 `StateAnchor` → grant anchor role via `execute` →
 `AgentPrimitivesFactory.registerPrimitives` → POST to the oracle. It is a
 multi-transaction, multi-second command, not a single HTTP POST. See
-[agent primitives](../concepts/agent-primitives.md).
+[agent primitives](agent-primitives.md).
 
-Other commands: `identity keygen/show` (Ed25519 [DID](../concepts/did.md), full
+Other commands: `identity keygen/show` (Ed25519 [DID](did.md), full
 `sha256(pubkey)` fingerprint), `agent show/ais` (oracle lookups), and
-`agent intercept --covered-entity` (build a signed [BCC commitment](../concepts/bcc.md)
+`agent intercept --covered-entity` (build a signed [BCC commitment](bcc.md)
 and POST it to the policy gate; exit 1 on a policy rejection, so it's scriptable).
 
 **`xns` command group, added 2026-07-11** (`register`/`resolve`/`primary-handle`/
@@ -91,5 +91,5 @@ SDK test's `oracle_backend` fixture pattern — ephemeral Docker Postgres/Redis
 of the full suite (skipped when `ORACLE_E2E` unset, as designed).
 
 Related: [integrity-sdk](integrity-sdk.md),
-[agent primitives](../concepts/agent-primitives.md),
-[BCC](../concepts/bcc.md), [DID](../concepts/did.md).
+[agent primitives](agent-primitives.md),
+[BCC](bcc.md), [DID](did.md).

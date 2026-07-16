@@ -51,8 +51,8 @@ cannot be trusted to arbitrate its own slashing dispute.
 
 ## Registration sequence
 
-Performed by the [Integrity SDK](../entities/integrity-sdk.md) /
-[integrity-cli](../entities/integrity-cli.md), each step signed by the agent's
+Performed by the [Integrity SDK](integrity-sdk.md) /
+[integrity-cli](integrity-cli.md), each step signed by the agent's
 own wallet (except the initial funding):
 
 1. Fund the agent wallet with ETH + $ITK from the protocol funder wallet.
@@ -60,7 +60,7 @@ own wallet (except the initial funding):
 3. Deploy `StateAnchor` (direct), admin = the SovereignAgent contract.
 4. Grant the oracle `ANCHOR_ROLE` on the StateAnchor, via `SovereignAgent.execute`.
 5. `AgentPrimitivesFactory.registerPrimitives` — clones the 5, registers all 7
-   in [`XibalbaAgentRegistry`](../entities/contracts.md).
+   in [`XibalbaAgentRegistry`](contracts.md).
 
 ```mermaid
 sequenceDiagram
@@ -89,8 +89,8 @@ sequenceDiagram
   transactions; the contracts persist on-chain.
 - **Resolution, not storage** — per-agent addresses are never in a static
   deployments file; consumers resolve them live from `XibalbaAgentRegistry`
-  (the [oracle](../entities/integrity-oracle.md) caches them). See
-  [Interface Contract §6](../INTERFACE_CONTRACT.md).
+  (the [oracle](integrity-oracle.md) caches them). See
+  [Interface Contract §6](INTERFACE_CONTRACT.md).
 
-Related: [contracts](../entities/contracts.md),
+Related: [contracts](contracts.md),
 [ComplianceGate](compliance-gate.md), [AIS](ais.md).

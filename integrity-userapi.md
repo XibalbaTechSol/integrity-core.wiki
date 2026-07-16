@@ -24,7 +24,7 @@ source_files:
 FastAPI + Postgres service owning **user-facing account data only** —
 accounts, developer API keys, which agent DIDs a human user has claimed as
 theirs, and demo-run request history. It is the strictly non-chain half of
-the backend split (see [Interface Contract](../INTERFACE_CONTRACT.md)
+the backend split (see [Interface Contract](INTERFACE_CONTRACT.md)
 §6.10, §13): it never imports `web3`/`alloy`-equivalent tooling and never
 reads a `deployments.*.json` file. `app/oracle_client.py` is the *only*
 place this package talks to another service — a plain `httpx` HTTP client
@@ -158,9 +158,9 @@ cross-origin call from `integrity-mvp` now succeeds
 (`integrity-mvp/e2e/auth.spec.ts`, against a real `uvicorn` instance
 `integrity-mvp/e2e/global-setup.ts` now boots on its own ephemeral
 Postgres database, port 8093 for E2E — see
-[Interface Contract](../INTERFACE_CONTRACT.md) §14).
+[Interface Contract](INTERFACE_CONTRACT.md) §14).
 
 Related: [integrity-oracle](integrity-oracle.md) (the only service this
-one talks to), [DID](../concepts/did.md), [Interface Contract](../INTERFACE_CONTRACT.md) §13-§14,
+one talks to), [DID](did.md), [Interface Contract](INTERFACE_CONTRACT.md) §13-§14,
 [integrity-mvp](integrity-mvp.md) (the one real caller of this service's
 auth endpoints).

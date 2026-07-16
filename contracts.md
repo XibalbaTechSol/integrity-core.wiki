@@ -19,11 +19,11 @@ source_files:
 ---
 
 The Solidity/Foundry package (solc 0.8.28): the on-chain heart of the protocol.
-It implements the [7 agent primitives](../concepts/agent-primitives.md), the
+It implements the [7 agent primitives](agent-primitives.md), the
 factory that deploys them, the shared registries, the `$ITK` token, the
-[Xibalba Shield](../concepts/compliance-gate.md) HIPAA stack, the
-[market/application layer](../concepts/integrity-market.md), and the
-[ZK verifier](../concepts/zkp.md).
+[Xibalba Shield](compliance-gate.md) HIPAA stack, the
+[market/application layer](integrity-market.md), and the
+[ZK verifier](zkp.md).
 
 ## Contents
 
@@ -34,7 +34,7 @@ factory that deploys them, the shared registries, the `$ITK` token, the
 - **Singletons:** `IntegrityToken` ($ITK), `UltraPlonkVerifier`,
   `XibalbaAgentRegistry`, `XibalbaNameService` (XNS, added 2026-07-11 — see
   below), `DomainRegistry`, plus the Shield stack (`CoveredEntityRegistry`,
-  `SmartBAAFactory`/`SmartBAA` — see [Smart BAA](../concepts/smart-baa.md) —
+  `SmartBAAFactory`/`SmartBAA` — see [Smart BAA](smart-baa.md) —
   `HIPAAGuardrailRegistry`, `EHRGate`).
 - **Factory:** `AgentPrimitivesFactory.registerPrimitives(...)` clones the 5 and
   atomically registers all 7 addresses in `XibalbaAgentRegistry`.
@@ -42,7 +42,7 @@ factory that deploys them, the shared registries, the `$ITK` token, the
   (EIP-1167 clone template, one clone per market), `MarketFactory`
   (singleton — any registered agent deploys+owns its own market clone),
   `A2ACapitalPool` (singleton — agent-to-agent capital escrow). See
-  [Integrity Market](../concepts/integrity-market.md) for the full design;
+  [Integrity Market](integrity-market.md) for the full design;
   deployed via the separate incremental `DeployMarkets.s.sol`, not genesis
   `Deploy.s.sol`.
 - **`XibalbaNameService` (XNS, `contracts/src/framework/XibalbaNameService.sol`,
@@ -64,7 +64,7 @@ factory that deploys them, the shared registries, the `$ITK` token, the
 
 - **Call-routing:** every clone's admin is the agent's `SovereignAgent` contract;
   state changes route through `SovereignAgent.execute` (one bootstrap exception —
-  see [agent primitives](../concepts/agent-primitives.md)).
+  see [agent primitives](agent-primitives.md)).
 - **Clone-init footgun guarded:** inline field initializers (`= 3 days`) compile
   into the constructor, which clones never run — every such default is set in
   `initialize` instead (`Slasher.disputeWindow`, `ReputationRegistry.reportingPeriod`).
@@ -82,7 +82,7 @@ factory that deploys them, the shared registries, the `$ITK` token, the
 - **Deployed to Base Sepolia** (chainId 84532): `XibalbaAgentRegistry` at
   `0x72e21e44AdD6d6e7CAa02eaedF078630afC40819`, `AgentPrimitivesFactory` at
   `0x215f39C8a2Cea2F8c6976fA10bbf48479825aD6e`, plus the market-layer
-  singletons (see [Integrity Market](../concepts/integrity-market.md)). Full
+  singletons (see [Integrity Market](integrity-market.md)). Full
   set in `deployments.baseSepolia.json`. **`XibalbaNameService` is wired into
   `Deploy.s.sol` and verified end-to-end against a real local anvil deploy,
   but not yet broadcast to Base Sepolia** — that's a live-contract action
@@ -108,6 +108,6 @@ factory that deploys them, the shared registries, the `$ITK` token, the
   operational decision (a peer bridge needs a second real chain to be meaningful),
   not a remaining code gap.
 
-Related: [agent primitives](../concepts/agent-primitives.md),
-[ComplianceGate](../concepts/compliance-gate.md),
-[Interface Contract](../INTERFACE_CONTRACT.md).
+Related: [agent primitives](agent-primitives.md),
+[ComplianceGate](compliance-gate.md),
+[Interface Contract](INTERFACE_CONTRACT.md).

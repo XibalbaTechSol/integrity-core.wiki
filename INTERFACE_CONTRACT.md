@@ -211,7 +211,7 @@ never proof the claimed numbers were honest, and this is the layer that closes t
 `derived_signals` is still part of the signed envelope (so old clients don't break) and
 is still stored, but purely as an audit trail (`telemetry_events.payload.derived_signals`
 vs. `payload.oracle_recomputed_signals`) — it does not feed the formula. See
-[`docs/wiki/concepts/ais.md`](concepts/ais.md) for the full data-flow diagram and
+[`docs/wiki/concepts/ais.md`](ais.md) for the full data-flow diagram and
 `PRODUCTION_GAPS.md` §1a for what's still open (ZK-boost is a period-wide, not per-event,
 binding; no oracle-to-chain score push exists yet).
 

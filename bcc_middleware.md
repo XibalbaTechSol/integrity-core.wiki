@@ -20,10 +20,10 @@ source_files:
 ---
 
 The pre-execution policy gate (FastAPI + OPA). An agent signs a
-[BCC commitment](../concepts/bcc.md) to what it's about to do and POSTs it to
+[BCC commitment](bcc.md) to what it's about to do and POSTs it to
 `POST /v1/bcc/intercept`; this service decides allow/deny before the agent acts.
 It also runs a second, independent responsibility: a periodic background loop
-that pushes each agent's oracle-computed [AIS](../concepts/ais.md) on-chain and
+that pushes each agent's oracle-computed [AIS](ais.md) on-chain and
 raises slashing disputes (see "Reconciled this cycle" below) — the only place
 in the monorepo that closes that loop.
 
@@ -31,9 +31,9 @@ in the monorepo that closes that loop.
 
 Schema validation → circuit breaker → **signature verification** → nonce-replay
 check → freshness window → **OPA policy** (now including a
-[verification-tier gate](../concepts/identity-ceiling.md)) → **on-chain BAA
+[verification-tier gate](identity-ceiling.md)) → **on-chain BAA
 check** (if OPA flags `requires_baa`) → admit to
-[Merkle batch](../concepts/merkle-batching.md) + best-effort anchor.
+[Merkle batch](merkle-batching.md) + best-effort anchor.
 
 **Fail-closed vs. best-effort** is the one property to get right: OPA and BAA are
 *authorization* decisions and fail closed (any inability to positively confirm =
@@ -64,7 +64,7 @@ disputes — see below.
   `REPUTATION_SIGNER_PRIVATE_KEY` fallback, a deliberate tradeoff on today's
   single-operator testnet deployment where oracle-signer/disputer/anchor-signer
   are already the same key (see `PRODUCTION_GAPS.md` §1 and
-  [Interface Contract §7a](../INTERFACE_CONTRACT.md#7a-reputation-sync--slashing-signer-bcc_middlewareappreputationpy-scoring_looppy)).
+  [Interface Contract §7a](INTERFACE_CONTRACT.md#7a-reputation-sync--slashing-signer-bcc_middlewareappreputationpy-scoring_looppy)).
   Automated dispute-raising is safe to run unattended because raising only
   *locks* stake — a separate arbiter role and challenge window (see
   `Slasher.sol`'s NatSpec) is required to actually resolve/burn anything.
@@ -93,7 +93,7 @@ sequenceDiagram
   cycle's signature-scheme/BAA reconciliation (below) — but
   `docs/INTERFACE_CONTRACT.md`'s own §4.2 JSON example never caught up and
   still showed the original 6-field shape. Fixed in the same pass as this
-  entry; see [BCC](../concepts/bcc.md), which already had the correct shape.
+  entry; see [BCC](bcc.md), which already had the correct shape.
 - **Two stale artifacts found and fixed while verifying the above:**
   `.env.example`'s `BAA_CONTRACT_NAME=SmartBAA` (must be `SmartBAAFactory` —
   the per-pair `SmartBAA` escrow instances don't implement `isBAAActive`;
@@ -109,7 +109,7 @@ sequenceDiagram
   `GET /v1/agent/{id}`, fails closed to tier 0 on any lookup failure — see that
   function's docstring for why this differs from `agent_id_to_address`'s
   hard-fail) now feeds `bcc.rego`'s new `min_tier_by_intent_type` rule. This
-  closes the gap [identity-ceiling.md](../concepts/identity-ceiling.md) used to
+  closes the gap [identity-ceiling.md](identity-ceiling.md) used to
   describe as "0% enforced" — it's now enforced for the clinical intent-type
   set, as defense-in-depth on top of (not a replacement for) the existing
   allowlist. See that page for why thresholds are capped at 1 until Tier 2/3
@@ -182,7 +182,7 @@ two follow-on gaps, both fixed in the same pass:
 **91 pytest + 28 OPA tests** (up from 75 pytest — the hardening pass
 above). Real coverage: a fail-closed test points at a dead
 OPA port; `test_baa_shield_integration.py` deploys the real
-[Shield contracts](../concepts/compliance-gate.md) on a local anvil and exercises
+[Shield contracts](compliance-gate.md) on a local anvil and exercises
 the real two-arg BAA call; `test_reputation.py`/`test_scoring_loop.py` cover the
 reputation-sync loop above, including real `updateScore`/`raiseDispute`
 transactions against `MockReputationRegistry.sol`/`MockSlasher.sol` fixtures.
@@ -200,6 +200,6 @@ end-to-end against a live current-schema oracle this session (see
 [integrity-mvp](integrity-mvp.md)'s demo section: no such oracle instance was
 running), but the placeholder code path itself is confirmed gone from source.
 
-Related: [BCC](../concepts/bcc.md),
-[ComplianceGate](../concepts/compliance-gate.md),
-[Merkle batching](../concepts/merkle-batching.md).
+Related: [BCC](bcc.md),
+[ComplianceGate](compliance-gate.md),
+[Merkle batching](merkle-batching.md).

@@ -63,7 +63,7 @@ under active accusation can't dodge arbitration by unilaterally exiting.
 
 ## The closed loop with BCC/OPA
 
-[BCC middleware](../entities/bcc_middleware.md) enforces the same BAA
+[BCC middleware](bcc_middleware.md) enforces the same BAA
 on-chain *before* an agent even acts, not just after a dispute: a clinical
 [BCC commitment](bcc.md) carries a signed `covered_entity_address`, OPA
 flags the intent `requires_baa`, and the middleware calls
@@ -105,7 +105,7 @@ silently dropped, per the schema's `[PLANNED]` rule:
   an OPA-linked `baaId`, a "Compliance Officer Command Center" UI, or a
   `slashAndRevoke()` combined function. `arbitrate(true)` is the real
   slashing path; there is no dashboard UI for BAA proposal/review built yet
-  (see [integrity-mvp](../entities/integrity-mvp.md)'s "What's built").
+  (see [integrity-mvp](integrity-mvp.md)'s "What's built").
 
 Related: [ComplianceGate](compliance-gate.md), [BCC](bcc.md),
-[contracts](../entities/contracts.md).
+[contracts](contracts.md).

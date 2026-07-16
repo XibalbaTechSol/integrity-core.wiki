@@ -29,7 +29,7 @@ become a self-sovereign, on-chain, reputation-bearing participant.
 ## Two keypairs
 
 - **DID key** (`did.py`) — Ed25519, `did:integrity:<sha256(pubkey)>`, signs
-  [BCC commitments](../concepts/bcc.md) and telemetry.
+  [BCC commitments](bcc.md) and telemetry.
 - **EVM wallet** (`wallet.py`) — secp256k1, encrypted V3 keystore, signs on-chain
   deploys. Bound to the DID via a CAIP-10 `blockchainAccountId` verification
   method (`attach_evm_account`).
@@ -37,7 +37,7 @@ become a self-sovereign, on-chain, reputation-bearing participant.
 ## Self-sovereign registration
 
 `registration.register_agent(...)` runs the full on-chain
-[primitive-deploy sequence](../concepts/agent-primitives.md) — fund → mint ITK →
+[primitive-deploy sequence](agent-primitives.md) — fund → mint ITK →
 deploy `SovereignAgent` + `StateAnchor` → grant anchor role via `execute` →
 `registerPrimitives` → POST to the [oracle](integrity-oracle.md) for independent
 on-chain re-verification. Proven against a live anvil chain running the real
@@ -64,10 +64,10 @@ via Docker against the same real anvil chain).
 `telemetry/mlflow_tracing.py` configures MLflow GenAI tracing (`@mlflow.trace`,
 `openai`/`langchain` autolog) to export **through** OpenTelemetry, so one OTLP
 collector sees both the SDK's own spans and MLflow's auto-captured GenAI spans.
-`telemetry/derive.py` extracts the four [AIS](../concepts/ais.md) input signals
+`telemetry/derive.py` extracts the four [AIS](ais.md) input signals
 (real Shannon entropy, grounding, log-scaled token "sacrifice", compliance) from
 those spans; the oracle owns the final formula. See
-[local metrology](../concepts/local-metrology.md) for the exact derivations.
+[local metrology](local-metrology.md) for the exact derivations.
 `client.py` batches and POSTs to the oracle.
 
 ## Pre-execution intent capture (`telemetry/intent.py`, added 2026-07-11)
@@ -133,7 +133,7 @@ before this — both now do (`tests/unit/test_openai_integrity.py`,
 **Real behavior change**: both integrations' `redact_phi` constructor
 parameter now defaults to `False` (previously redaction ran
 unconditionally — see next section for what that means and its risk).
-Full writeup: [Telemetry Ingestion Pipeline](../concepts/telemetry-ingestion.md).
+Full writeup: [Telemetry Ingestion Pipeline](telemetry-ingestion.md).
 
 ## PHI/PII redaction
 
@@ -151,7 +151,7 @@ unaffected by this flag and always redacts.
 general-purpose tracing API — `telemetry/tracing.py`'s `trace_run`/
 `traceable`/`client.traceable(...)` — captured a wrapped function's raw
 arguments and return value with **no redaction at all**, contradicting
-[Observability & PHI Safety](../concepts/observability-vtl.md)'s prior claim
+[Observability & PHI Safety](observability-vtl.md)'s prior claim
 that redaction was "wired into both instrumentation paths" (that page only
 ever covered the two *integrations* above, not this lower-level, more
 general API). Any consumer decorating their own LLM-calling function with
@@ -159,24 +159,24 @@ general API). Any consumer decorating their own LLM-calling function with
 content toward the oracle. Fixed: a new `_redact_value` helper recursively
 applies `redact_text` to every string leaf in `TraceRun.set_outputs`'s
 value and `_capture_inputs`'s captured arguments, however deeply nested in
-dicts/lists. See [Observability & PHI Safety](../concepts/observability-vtl.md)
+dicts/lists. See [Observability & PHI Safety](observability-vtl.md)
 for the still-open half (oracle-side defense in depth, LLM-as-judge — both
 `[PLANNED]`).
 
 ## Markets
 
 `markets.py` — `enter_prediction`, `enter_binary_option`, `allocate_capital`:
-builds a real [BCC commitment](../concepts/bcc.md), routes through
+builds a real [BCC commitment](bcc.md), routes through
 [bcc_middleware](bcc_middleware.md), calls the relevant
-[Integrity Market](../concepts/integrity-market.md) contract via
+[Integrity Market](integrity-market.md) contract via
 execute-routing. `registration.py`'s `_VERTICALS` extended with
 `prediction_market`/`trading`/`capital_allocation` compliance verticals.
 
 ## Also
 
-- `bcc.py` — signed [BCC commitment](../concepts/bcc.md) construction (7 signed
+- `bcc.py` — signed [BCC commitment](bcc.md) construction (7 signed
   fields incl. the self-certifying `agent_public_key`).
-- `prover.py` — real `nargo`/`bb` [ZK proof](../concepts/zkp.md) generation.
+- `prover.py` — real `nargo`/`bb` [ZK proof](zkp.md) generation.
 - `security/attestation.py` — real AWS Nitro attestation *verification* (gen
   needs enclave hardware — honest, documented gap).
 
@@ -188,7 +188,7 @@ always run. Plus **1 opt-in test** (`test_registration_oracle_e2e.py`,
 `ORACLE_E2E=1`) covering the real oracle-POST path skipped by every
 always-run test above.
 
-Related: [Telemetry Ingestion Pipeline](../concepts/telemetry-ingestion.md),
-[agent primitives](../concepts/agent-primitives.md),
-[BCC](../concepts/bcc.md), [AIS](../concepts/ais.md),
-[integrity-cli](integrity-cli.md), [AIS API — Versioned Wire Spec](../concepts/ais-api-spec.md).
+Related: [Telemetry Ingestion Pipeline](telemetry-ingestion.md),
+[agent primitives](agent-primitives.md),
+[BCC](bcc.md), [AIS](ais.md),
+[integrity-cli](integrity-cli.md), [AIS API — Versioned Wire Spec](ais-api-spec.md).

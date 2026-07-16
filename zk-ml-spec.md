@@ -20,7 +20,7 @@ Neither exists in this repo.
 
 Easy to conflate with the real, built [ZKP pipeline](zkp.md) — they prove
 different things. Today's circuit
-([integrity-zkp](../entities/integrity-zkp.md), real Noir/Barretenberg,
+([integrity-zkp](integrity-zkp.md), real Noir/Barretenberg,
 proven end-to-end) proves *possession of a secret behind a published
 identity/intent commitment* — it says nothing about which model produced a
 given output. Model-inference verification would need to prove
@@ -39,4 +39,4 @@ given the cost. No `ZKModelRegistry.sol`, no inference circuit, and no SDK
 proof-generation hook for this exist anywhere in `contracts/` or
 `integrity-zkp/` today — nothing here should be read as in progress.
 
-Related: [ZKP pipeline](zkp.md), [integrity-zkp](../entities/integrity-zkp.md).
+Related: [ZKP pipeline](zkp.md), [integrity-zkp](integrity-zkp.md).

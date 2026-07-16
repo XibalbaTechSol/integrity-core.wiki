@@ -15,7 +15,7 @@ source_files:
 
 The intent-locking protocol: before an agent executes an action, it signs a
 commitment to that action's hash and submits it to
-[BCC Middleware](../entities/bcc_middleware.md) for pre-execution policy
+[BCC Middleware](bcc_middleware.md) for pre-execution policy
 gating, via `POST /v1/bcc/intercept`.
 
 Wire schema (field names are load-bearing across packages):
@@ -34,9 +34,9 @@ Wire schema (field names are load-bearing across packages):
 
 Canonicalization: sorted-key JSON, no whitespace, `ensure_ascii=True`, sign all
 fields except `signature` itself. Agreed byte-for-byte across
-[integrity-sdk](../entities/integrity-sdk.md),
-[integrity-cli](../entities/integrity-cli.md), and
-[bcc_middleware](../entities/bcc_middleware.md), verified by cross-package
+[integrity-sdk](integrity-sdk.md),
+[integrity-cli](integrity-cli.md), and
+[bcc_middleware](bcc_middleware.md), verified by cross-package
 round-trip tests.
 
 **Self-certifying key (reconciliation).** The DID fingerprint is `sha256(pubkey)`,
@@ -46,8 +46,8 @@ commitment therefore carries `agent_public_key` (multibase); the middleware
 signature, blocking key substitution. `covered_entity_address` is signed so the
 target hospital of a healthcare intent can't be swapped post-signature.
 
-If the intent passes policy, an [Integrity SDK](../entities/integrity-sdk.md)
-or [integrity-cli](../entities/integrity-cli.md) client can additionally
+If the intent passes policy, an [Integrity SDK](integrity-sdk.md)
+or [integrity-cli](integrity-cli.md) client can additionally
 attach a real [ZK proof](zkp.md) that it knows the secret behind its
 identity commitment before the middleware anchors the commitment into a
 [Merkle batch](merkle-batching.md).
@@ -72,4 +72,4 @@ sequenceDiagram
     end
 ```
 
-See [Interface Contract §4.2](../INTERFACE_CONTRACT.md#42-bcc-commitment-the-behavioral-commitment-chain-intent-lock-object).
+See [Interface Contract §4.2](INTERFACE_CONTRACT.md#42-bcc-commitment-the-behavioral-commitment-chain-intent-lock-object).

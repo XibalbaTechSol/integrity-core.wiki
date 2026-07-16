@@ -10,12 +10,12 @@ companion to that.
 
 For deeper background on specific concepts referenced below, see the wiki
 rather than duplicating it here:
-- [`docs/wiki/entities/contracts.md`](../entities/contracts.md) — full
+- [`docs/wiki/entities/contracts.md`](contracts.md) — full
   contract inventory, invariants, current deployed state.
-- [`docs/wiki/concepts/agent-primitives.md`](../concepts/agent-primitives.md)
+- [`docs/wiki/concepts/agent-primitives.md`](agent-primitives.md)
   — the 7-primitive self-sovereign model and the `SovereignAgent.execute`
   call-routing convention referenced in §6 below.
-- [`docs/INTERFACE_CONTRACT.md`](../INTERFACE_CONTRACT.md) — the cross-package
+- [`docs/INTERFACE_CONTRACT.md`](INTERFACE_CONTRACT.md) — the cross-package
   toolchain/env-var reference (§1–3) and the `deployments.<network>.json`
   schema (§6).
 
@@ -458,7 +458,7 @@ Before writing any function that changes state, understand this repo's
 call-routing convention — it determines whether your function should expect
 `msg.sender` to be a `SovereignAgent` *contract* address or a raw human/
 covered-entity EOA. Full details:
-[`docs/wiki/concepts/agent-primitives.md`](../concepts/agent-primitives.md#call-routing-convention-load-bearing).
+[`docs/wiki/concepts/agent-primitives.md`](agent-primitives.md#call-routing-convention-load-bearing).
 
 The short version:
 

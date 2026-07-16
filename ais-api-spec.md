@@ -16,7 +16,7 @@ source_files:
 ---
 
 The externally-supported, versioned read-side wire protocol for
-[integrity-oracle](../entities/integrity-oracle.md)'s HTTP API — distinct
+[integrity-oracle](integrity-oracle.md)'s HTTP API — distinct
 from `docs/INTERFACE_CONTRACT.md`, which stays an internal package-
 coordination document. This is the surface a third party can integrate
 against without reading the monorepo.
@@ -62,9 +62,9 @@ where "generated, not hand-authored" has a narrow, documented exception.
   returned.
 - `verification_tier` shipped marked RESERVED, then updated same-day when
   [the verification-tier gate](identity-ceiling.md) went from 0%- to
-  partially-enforced — see that page and [bcc_middleware](../entities/bcc_middleware.md).
+  partially-enforced — see that page and [bcc_middleware](bcc_middleware.md).
 - `A2ACapitalPool` has no read endpoint yet — deferred as additive future
   surface, not a v1 blocker.
 
 Related: [AIS](ais.md), [BCC](bcc.md), [Identity Ceiling & Verification
-Ladder](identity-ceiling.md), [integrity-oracle](../entities/integrity-oracle.md).
+Ladder](identity-ceiling.md), [integrity-oracle](integrity-oracle.md).

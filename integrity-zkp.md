@@ -19,7 +19,7 @@ toolchain, real proofs — not a mock).
 
 **Hash function: Pedersen** (`std::hash::pedersen_hash`), not SHA-256, for
 in-circuit commitments — cheaper in-circuit, and the convention already used
-by comparable circuits. The outer [BCC](../concepts/bcc.md) wire object's
+by comparable circuits. The outer [BCC](bcc.md) wire object's
 `intended_state_hash` stays SHA-256 (a different, unrelated hash used for the
 Ed25519 signature over the wire payload) — **this two-hash split is a
 load-bearing decision every consumer of this circuit must replicate exactly**
@@ -46,7 +46,7 @@ transcripts in the package's own `README.md`.
 **Flagged for [contracts](contracts.md) to reconcile**: `bb` 5.0.0-nightly's
 default proving scheme is UltraHonk, not classic UltraPlonk — the generated
 verifier file is still named `UltraPlonkVerifier.sol` to match the path the
-[interface contract](../INTERFACE_CONTRACT.md) expects, but it has
+[interface contract](INTERFACE_CONTRACT.md) expects, but it has
 `NUMBER_OF_PUBLIC_INPUTS=11` (Honk's internal accumulator inputs), not 3.
 
-Related: [ZKP pipeline](../concepts/zkp.md), [BCC](../concepts/bcc.md).
+Related: [ZKP pipeline](zkp.md), [BCC](bcc.md).

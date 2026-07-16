@@ -53,7 +53,7 @@ function wasCorrect(address agent) external view returns (bool);
 position's `bccCommitmentHash` — binding the on-chain stake to the
 off-chain [BCC commitment](bcc.md) the agent signed *before* acting, so a
 position is provably pre-committed, not a reaction to information obtained
-afterward. `wasCorrect` is the read [integrity-oracle](../entities/integrity-oracle.md)
+afterward. `wasCorrect` is the read [integrity-oracle](integrity-oracle.md)
 is expected to use to decide reputation/[Slasher](agent-primitives.md)
 action — fraud/misreporting handling itself lives outside this contract, to
 keep it a small auditable escrow rather than a second slashing engine.
@@ -128,7 +128,7 @@ the general pattern for any future protocol-layer addition after genesis.
 ## Oracle read API — built
 
 `integrity-oracle` now exposes real reads over this layer — see
-[integrity-oracle](../entities/integrity-oracle.md) for the full detail:
+[integrity-oracle](integrity-oracle.md) for the full detail:
 `GET /v1/markets` (cached, concurrent `MarketFactory` enumeration + per-market
 `IntegrityMarket` view state), `GET /v1/markets/{id}` (single market +
 per-outcome pari-mutuel pool + an optional single-address `getPosition`
@@ -154,9 +154,9 @@ indexed-getter limitation).
 history (needs indexing ERC-20 `Transfer` + the above). All three are
 documented gaps in the relevant response fields, not silently omitted. Don't
 assume `integrity-mvp` renders markets data — see
-[integrity-mvp](../entities/integrity-mvp.md), whose "What's built" section
+[integrity-mvp](integrity-mvp.md), whose "What's built" section
 is limited to agent list/detail; no dashboard page consumes these new
 endpoints yet.
 
 Related: [agent primitives](agent-primitives.md), [BCC](bcc.md),
-[AIS](ais.md), [contracts](../entities/contracts.md).
+[AIS](ais.md), [contracts](contracts.md).

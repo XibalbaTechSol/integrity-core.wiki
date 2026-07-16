@@ -193,7 +193,7 @@ Related: [Telemetry Ingestion Pipeline](telemetry-ingestion.md) (the full
 end-to-end collection→batching→signing→oracle-pipeline writeup this page's
 `redact_phi` section is one slice of), [local metrology](local-metrology.md),
 [AIS](ais.md), [ComplianceGate](compliance-gate.md),
-[integrity-sdk](../entities/integrity-sdk.md),
+[integrity-sdk](integrity-sdk.md),
 [AIS API — Versioned Wire Spec](ais-api-spec.md) (the telemetry-envelope
 signing fix that made this pipeline actually reach the oracle for the
-first time is documented there and on [integrity-oracle](../entities/integrity-oracle.md)).
+first time is documented there and on [integrity-oracle](integrity-oracle.md)).
