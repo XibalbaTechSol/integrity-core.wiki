@@ -81,7 +81,7 @@ flowchart TB
 - [Zero-Knowledge Proving Pipeline (ZKP)](zkp.md)
 
 ### Concepts — compliance & markets
-- [ComplianceGate & Xibalba Shield](compliance-gate.md) — the HIPAA/healthcare vertical
+- [ComplianceGate & Integrity Health](compliance-gate.md) — the HIPAA/healthcare vertical
 - [Smart BAA](smart-baa.md) — on-chain Business Associate Agreement escrow
 - [Integrity Market](integrity-market.md) — prediction markets, binary options, A2A capital allocation
 
@@ -96,7 +96,7 @@ flowchart TB
 - [ZK-ML Model-Inference Verification](zk-ml-spec.md) — `[PLANNED]`
 
 ### Entities — one page per real package
-- [contracts](contracts.md) — Solidity/Foundry: the 7 primitives, factory, registries, XNS, Shield, market layer, $ITK
+- [contracts](contracts.md) — Solidity/Foundry: the 7 primitives, factory, registries, XNS, Integrity Health, market layer, $ITK
 - [integrity-oracle](integrity-oracle.md) — Rust/Axum: AIS scoring, server-side telemetry re-derivation, on-chain reads, markets/leaderboard
 - [integrity-sdk](integrity-sdk.md) — Python agent library: identity, BCC, markets, telemetry, PHI redaction
 - [integrity-cli](integrity-cli.md) — developer CLI, independent reimplementation of the SDK's core flows
