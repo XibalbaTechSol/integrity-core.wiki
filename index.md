@@ -117,7 +117,7 @@ flowchart TB
 - [integrity-zkp](integrity-zkp.md) — the real Noir/Barretenberg circuit
 
 ### Architecture
-- [Ecosystem Dependencies](ecosystem-dependencies.md) — cross-repository ownership and dependency direction for INTEGRITY-LATEST, Xibalba Shield, and Integrity MVP.
+- [Ecosystem Dependencies](ecosystem-dependencies.md) — cross-repository ownership and dependency direction for INTEGRITY-LATEST, Xibalba Graph Memory, Xibalba Shield, and Integrity MVP.
 - [Repository Implementation Plans](repository-implementation-plans.md) — closed/planned/blocked implementation ledger for INTEGRITY-LATEST, Integrity MVP, Xibalba Shield, and Xibalba Graph Memory.
 
 ### Guides
