@@ -3,7 +3,7 @@
 How to write, test, and deploy a Solidity contract in this repo's `contracts/`
 package — grounded in the actual patterns already used here, not generic
 Foundry-tutorial content. If you haven't already, read
-[`contracts/README.md`](https://github.com/XibalbaTechSol/integrity-latest/blob/main/contracts/README.md) first for the package's
+[`contracts/README.md`](https://github.com/XibalbaTechSol/integrity-core/blob/main/contracts/README.md) first for the package's
 overall architecture (the self-sovereign model, the 7 agent primitives,
 call-routing convention); this guide is the "how do I add a contract"
 companion to that.
