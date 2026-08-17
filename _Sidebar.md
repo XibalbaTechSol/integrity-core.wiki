@@ -23,6 +23,7 @@
 - [Persistent Memory, Genesis Root & Lineage [PARTIALLY BUILT]](agent-memory.md)
 - [Smart BAA (On-Chain Business Associate Agreement Escrow)](smart-baa.md)
 - [Telemetry Ingestion Pipeline](telemetry-ingestion.md)
+- [Test-Status Tree Binding and Vault Evidence](test-status-tree-binding.md)
 - [Testing Strategy](testing-strategy.md)
 - [The Four Foundational Primitives](foundational-primitives.md)
 - [Xibalba Agent Operating Model](xibalba-agent-operating-model.md)
