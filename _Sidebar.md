@@ -14,7 +14,6 @@
 - [Decentralized Identifier (DID)](did.md)
 - [Identity Ceiling & Verification Ladder [BUILT]](identity-ceiling.md)
 - [Integrity Market (Prediction Markets, Binary Options, A2A Capital Allocation)](integrity-market.md)
-- [Integrity Protocol Specification](integrity-specification.md)
 - [Local Metrology (Client-Side AIS Signal Derivation)](local-metrology.md)
 - [Merkle Batching & Anchoring Convention](merkle-batching.md)
 - [Observability & PHI Safety Pipeline](observability-vtl.md)
