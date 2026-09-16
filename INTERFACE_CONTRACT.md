@@ -28,6 +28,17 @@ layer — a component of this repository, not an external one; it consumes the s
 interfaces as any other consumer, with no privileged path. The cross-repository dependency
 map is `docs/architecture/ecosystem-dependencies.md` and `docs/wiki/architecture/ecosystem-dependencies.md`.
 
+### Shield deployment and identity boundary
+
+Shield supports `edge_only`, `cloud_only`, and `hybrid` deployment modes. In `hybrid`, one
+device-scoped logical Shield agent consists of one device-bound edge installation plus paired
+cloud runtime instance(s). A shared cloud service may host many cloud runtimes; it must preserve
+tenant, device, agent, deployment, session, and runtime scope. Edge and cloud credentials are
+separate purpose-bound credentials. Only the enrolled edge installation can produce
+device-originated evidence; cloud records cannot be promoted to device evidence without an
+independently verifiable edge provenance reference. Mode changes, enrollment, repair,
+replacement, pairing, and succession are lifecycle events rather than silent identity changes.
+
 Ground rule for this rewrite: **no silent mocks**. Every previously-stubbed
 piece (ZK proving, TEE attestation, OPA policy evaluation, on-chain BAA
 checks, Merkle anchoring) must be a real, working implementation, tested
@@ -303,6 +314,26 @@ Both constants must move together. Rules, all load-bearing:
 Covered by `oracle_e2e_telemetry_schema_version_is_signed_and_backward_compatible`, which
 asserts legacy/v1 compatibility, unknown-version refusal, and signed-field tamper rejection.
 
+### 4.2b SDK developer telemetry envelope v1
+
+`integrity-sdk/integrity_sdk/telemetry/envelope.py` defines the developer-facing
+event envelope at `schema/telemetry-envelope-v1.json`. It is distinct from the
+signed Oracle ingestion object in §4.2a: it is the common pre-projection shape
+for local JSONL/SQLite, authenticated Cortex export, Shield correlation, and
+dashboard adapters. It requires an event ID, event type, stable agent ID,
+timestamp sources, payload/metadata objects, privacy/redaction state, and
+content/payload hashes; optional fields preserve DID, harness, principal,
+device, session, invocation, trace, span, and parent relationships.
+
+Serialization is UTF-8 JSON with sorted keys, no insignificant whitespace, and
+`ensure_ascii=false`; hashes are lowercase SHA-256 hex over the canonical
+redacted values. Event IDs are the idempotency key. Redaction occurs before
+persistence or export. Unknown event types are rejected. Missing principal,
+device, or session values remain null/unknown rather than being inferred from
+addresses or timestamps. This envelope does not itself assert Oracle
+registration, Shield authorization, Cortex principal authority, or on-chain
+finality.
+
 ### 4.4 Merkle tree convention (must match between integrity-oracle and contracts)
 - Hash function: `keccak256` (not SHA-256) — this tree's root gets verified on-chain in
   `StateAnchor.sol`, and keccak256 is native/cheap in the EVM.
@@ -518,7 +549,15 @@ contract should hold it.
 facade over `XibalbaAgentRegistry`. Its interface profile is
 `keccak256("xibalba.integrity.identity-read.v1")`. It is informed by the
 ERC-8004 draft at
-`ethereum/ERCs@503591a6e80e6e1affdd6403341e25269141f046/ERCS/erc-8004.md`,
+`ethereum/ERCs@503591a6e80e6e1affdd6403341e25269141f046/ERCS/erc-8004.md`
+(git blob `7653a80922c0bf0243669f30e7a2d4aabfe006aa`,
+sha256 `249dc3d96ad7bbe4afd25cacd14be942eb87751abcf1608bab19a610f3c3f8a9`,
+24470 bytes — both retrieved and verified 2026-09-12 via
+`gh api repos/ethereum/ERCs/contents/ERCS/erc-8004.md?ref=503591a6e80e6e1affdd6403341e25269141f046`,
+verified against the blob hash independently, via the commit's git tree object at
+`repos/ethereum/ERCs/git/trees/503591a6e80e6e1affdd6403341e25269141f046` -> `ERCS` subtree
+-> `erc-8004.md`, not merely against the same contents-endpoint response the file was
+fetched from),
 but it is deliberately **not** an ERC-8004 Identity Registry or ERC-721
 implementation. ERC-8004 remains Draft at that revision.
 
@@ -549,6 +588,27 @@ Reputation Registry, or Validation Registry semantics. The registry's
 `AgentRecord.controller` is a registration-time snapshot and is not returned
 as current ownership. `isController` instead verifies a caller-supplied
 candidate against the `SovereignAgent`'s live `DEFAULT_ADMIN_ROLE`.
+
+### 6.1b IntegrityERC8004Registry
+
+`contracts/src/kernel/IntegrityERC8004Registry.sol` is a second, separate ERC-8004-related
+contract, undocumented here until 2026-09-12 despite existing in source since commit `41385d6`
+(tri-repo audit §7.3). Unlike `IntegrityIdentityReadV1` (a read-only, deliberately non-ERC-721
+facade), this one **is** an `ERC721URIStorage` contract — it mints a real token per agent
+(`tokenId = uint256(keccak256(bytes(did)))`), stores an `agentURI`, and supports on-chain
+metadata per ERC-8004 §4.2. It is deliberately **soulbound**: `transferFrom`/`safeTransferFrom`
+always revert (`Soulbound()`), because ownership is meant to track agent controller rotation, not
+be market-transferable.
+
+`isERC8004Conformant() -> false` (corrected 2026-09-12; previously and incorrectly `true`). The
+pinned ERC-8004 revision (§6.1a's reference) requires transferability — "the owner of the
+ERC-721 token... can transfer ownership," with `agentWallet` auto-cleared "when the agent is
+transferred." A soulbound registry cannot satisfy that clause, so it is ERC-8004-**shaped**
+(same token/metadata/URI conventions) but not ERC-8004-**conformant**, and now says so.
+
+Per §5.1, `isERC8004Conformant()` — from either contract — MUST NOT be used as independent
+conformance evidence regardless of which boolean it returns; only the §5.2 standard-boundary
+test gates establish conformance, and none have been run against this contract.
 
 Agent Integrity Score (AIS) remains an Integrity-native reputation signal:
 the facade returns the agent's `ReputationRegistry` primitive address but

@@ -3570,3 +3570,213 @@ writeup: PRODUCTION_GAPS.md §18.
 - Historical pseudonymous/legacy records remain unchanged; unattributed Agent 360
   records render as an explicit empty state.
 - Wiki pages updated: 1. Pages created: 0. Dead links fixed: 0. Orphans resolved: 0.
+
+## [2026-09-11] fix | crash-safe browser chain registration
+
+- Reconciled the dashboard deployment mirror with the migrated, authorized Base Sepolia
+  factory and generated verifier addresses.
+- Updated browser registration to enforce the real genesis-memory and 100 ITK bond sequence,
+  fail before deployment when the bond cannot be funded, and persist confirmed step progress
+  across browser or workstation restarts.
+- Added deterministic browser ABI/bytecode generation from Foundry artifacts so the UI cannot
+  silently deploy stale contract code.
+- Wiki pages updated: 1. Pages created: 0. Dead links fixed: 0. Orphans resolved: 0.
+
+## [2026-09-12] docs | device-scoped hybrid Shield deployment modes
+
+- Updated `docs/SPEC-v2.0.0-proposed.md`, `spec/xibalba-shield-v1.md`, `docs/WHITEPAPER.md`, and `docs/INTERFACE_CONTRACT.md` to define three operator-selectable modes: `edge_only`, `cloud_only`, and `hybrid`.
+- Defined the hybrid model as one device-scoped logical Shield agent per enrolled device, composed of a device-bound edge installation and paired cloud runtime instance(s). A shared cloud service may host many runtimes without collapsing tenant, device, deployment, session, or runtime boundaries.
+- Preserved the evidence boundary: local enforcement and device-originated evidence belong to the enrolled edge runtime; cloud coordination and cloud records cannot be promoted to device evidence without independently verifiable edge provenance.
+- Recorded user choice explicitly: users may select edge-only, cloud-only, or hybrid operation according to their needs. Mode changes, enrollment, repair, replacement, pairing, and succession remain auditable lifecycle events.
+- Status: v2 language is proposed; the current active normative specification and Shield implementation still require reconciliation and implementation evidence before production claims.
+- Adversarial review identified acceptance requirements still needing explicit implementation: one active device binding with fencing, mutual edge/cloud pairing, signed provenance envelopes, lifecycle state machines for repair/replacement/transfer, tenant-scoped cache and queue isolation, policy freshness and rollback controls, monotonic counters, loss-interval accounting, and fleet-scale idempotency.
+- Verification: `git diff --check` passed. No implementation or deployment behavior was changed by this documentation update.
+
+## [2026-09-12] ops | bounded protocol CI watch
+
+- Audited the remaining local scheduler loops and live GitHub state for `integrity-core`,
+  `xibalba-cortex`, and `xibalba-shield`.
+- Confirmed the current default branches had no open pull requests and recent runs were green;
+  historical Shield failures were localized to missing `uv` in the runner, a missing `cortex_url`
+  CLI namespace field, and stale wiki table-of-contents metadata.
+- Replaced the local CI watcher with a read-only, deduplicated detector that inspects failed jobs
+  and open pull-request merge blockers, reports exact URLs, and never reruns, edits, merges, or
+  closes anything automatically.
+- Remaining improvement boundary: queue preflight for the Cortex and wiki workers, durable
+  backoff/dead-letter metrics, and approval-gated exact-branch repair remain future work.
+- Verification: live watcher execution completed successfully with no current incidents; its
+  production alert state was not modified during verification.
+
+## [2026-09-12] ops | Cortex inference queue recovery wired into cron preflight
+
+- Updated `/home/xibalba/.hermes/scripts/xibalba-cortex-queue-preflight.py` to invoke the canonical
+  `GraphStore` recovery methods before reporting readiness: legacy claimed-row reconciliation and
+  bounded expired-lease requeue/dead-letter handling.
+- Updated the `xibalba-cortex-inference-worker` cron prompt to treat recovery as a completed
+  deterministic stage, preserve proposal-only inference, and use only the active restricted
+  Model Context Protocol tool manifest for evidence retrieval.
+- Verification: the live default Cortex queue recovery executed successfully; legacy dead-lettered,
+  expired, requeued, and exhausted counts were all zero, and eligible pending tasks were zero.
+- Limitation: the scheduler preflight proves queue recovery/readiness, not inference correctness or
+  proposal acceptance. Model processing remains separately observable and review-gated.
+
+## [2026-09-14] integrate | harness-neutral Integrity agent runtime
+
+- Added `integrity_sdk.agent_runtime.IntegrityAgent` as the shared slug-to-DID
+  runtime for Hermes, Claude, Codex, Antigravity, OpenClaw adapters, and Shield.
+- Added immutable lifecycle attribution fields, optional strict Oracle
+  registration gating, and required device binding for Shield-capable adapters.
+- Corrected the MCP server to load keys and DID documents from the SDK's
+  canonical `~/.integrity/did/<agent-id>/` store rather than a divergent
+  `.integrity-cli` path.
+- Added focused regression coverage for identity uniqueness, DID mismatch,
+  device enforcement, lifecycle metadata, and MCP key loading.
+
+## [2026-09-14] fix | Slasher clone template staleness closed (PRODUCTION_GAPS.md #70)
+
+- Root-caused "every `registerPrimitives()` call reverts with empty data" (found while
+  registering `xibalba-shield`) to `AgentPrimitivesFactory`'s Slasher clone template predating
+  `stakeFor(address,uint256)` -- silently live since the 2026-09-09 verifier-only factory
+  migration (#69), which correctly redeployed the factory but reused the already-stale
+  `cloneTemplates.Slasher` address from `deployments.baseSepolia.json` rather than redeploying it.
+- Confirmed via deployed-bytecode selector scanning (no tracing RPC tier required) and, for the
+  specific revert point, an Anvil local fork + `cast call --trace` replay.
+- Deployed a fresh `Slasher` + replacement `AgentPrimitivesFactory`
+  (`contracts/script/MigrateSlasherFactory.s.sol`, mirrors #69's own migration pattern), migrated
+  `REGISTRAR_ROLE` on `XibalbaAgentRegistry` and `DomainRegistry`, revoked it from the old
+  factory. New addresses: Slasher `0xf182E30215E568ba9570872d4F65bB6EEf5825f4`, Factory
+  `0x706818f86042BcAAAfAa8557cc4057061FeC60D9`.
+- Signed via a purpose-built local MetaMask page rather than a raw `FUNDER_PRIVATE_KEY` env var,
+  since the registries' admin role belongs to the operator's own wallet.
+- Verification: `xibalba-shield` registration re-run end to end afterward --
+  `registered 7 primitives` on-chain, `oracle_registered: true` with a full real primitive set
+  confirmed via the oracle's own API, not just the CLI's exit status.
+- Known follow-up, not fixed: `ReputationRegistry`'s clone template is also stale by the same
+  selector-scan method (missing newer ZK-related functions from #67), but its `initialize()` --
+  the only function `registerPrimitives()` calls -- is present and unaffected.
+## [2026-09-14] integrate | finalized CORE directory and Cortex sync handoff
+- Pages created: 0
+- Pages updated: 3
+- Dead links fixed: 0
+- Orphans resolved: 0
+- Stale pages refreshed: 0
+- Aspirational content flagged: 0
+- Updated Oracle finality, harness-neutral SDK, and dashboard runtime evidence pages.
+- Recorded the finalized-block historical registration audit, live Oracle approval,
+  Cortex account binding/timer success, and remaining pending harness registrations.
+
+## [2026-09-15] validate | dashboard rendered control-center handoff
+- Pages created: 0
+- Pages updated: 1
+- Dead links fixed: 0
+- Orphans resolved: 0
+- Stale pages refreshed: 0
+- Aspirational content flagged: 0
+- Updated the dashboard integration report with final 33-route desktop and
+  27-route-viewport responsive Playwright evidence, axe-core behavior, and the
+  authenticated-isolation gate.
+- Recorded that the in-app Browser runtime was unavailable, so regular headless
+  Playwright is the rendered evidence surface for this pass.
+- Remaining gates: a disposable userapi principal with two exact assigned DIDs,
+  strict axe remediation, and intentionally unexecuted real wallet/contract writes.
+
+## [2026-09-15] integrate | SDK identity, telemetry, and privacy boundary
+
+- Pages created: 0
+- Pages updated: 1
+- Dead links fixed: 0
+- Orphans resolved: 0
+- Stale pages refreshed: 0
+- Aspirational content flagged: 0
+- Updated `entities/integrity-sdk.md` for the one-line façade, append-only
+  identity registry, copy-only identity migration, versioned envelope,
+  HTTP/OTLP/MCP/Cortex transports, delivery receipts, retries, redaction,
+  location opt-in, and SQLite retention behavior.
+- Reconciled `WIKI_INDEX.md` from 35 to the 33 pages actually present in the
+  indexed wiki directories.
+- Verification: `wiki_toc.py` updated the SDK page; SDK unit suite passed
+  246 tests with 1 skipped under the development collection profile.
+- Remaining issue: 19 older pages are beyond the 14-day freshness threshold
+  and require separate source re-verification; no stale claim was silently
+  refreshed in this focused pass.
+
+## [2026-09-15] audit | Wiki Sync Loop
+- Pages created: 0
+- Pages updated: 1
+- Dead links fixed: 0
+- Orphans resolved: 0
+- Stale pages refreshed: 0
+- Aspirational content flagged: 0
+- Corrected the index counter from 33 to the 35 article files actually present.
+- Revalidated all indexed paths, source-free metadata, orphan/dead-link state,
+  and generated TOCs; 20 pages remain older than the 14-day freshness threshold
+  and require source-by-source review.
+
+## [2026-09-15] refresh | CLI and user API entities
+- Pages created: 0
+- Pages updated: 2
+- Dead links fixed: 0
+- Orphans resolved: 0
+- Stale pages refreshed: 2
+- Aspirational content flagged: 0
+- Re-verified the Integrity CLI and user API entity claims against their current
+  source modules, migrations, tests, and compose wiring; refreshed their
+  frontmatter dates and retained high confidence.
+
+## [2026-09-15] refresh | identity, primitives, and BCC concepts
+- Pages created: 0
+- Pages updated: 3
+- Dead links fixed: 0
+- Orphans resolved: 0
+- Stale pages refreshed: 3
+- Aspirational content flagged: 0
+- Re-verified DID fingerprint/EVM binding, seven-primitive ownership and
+  call-routing, and BCC canonical signing/invocation binding against the
+  current CLI, SDK, middleware, and Solidity sources.
+
+## [2026-09-15] refresh | AIS, governance, and cross-chain concepts
+- Pages created: 0
+- Pages updated: 3
+- Dead links fixed: 0
+- Orphans resolved: 0
+- Stale pages refreshed: 3
+- Aspirational content flagged: 0
+- Re-verified the generated AIS route inventory, governance lifecycle/read
+  surface and deployment status, and the current per-agent CCIP resolution.
+- Corrected the cross-chain page's stale claim that the bridge still assumes a
+  global reputation registry; production deployment and lane configuration
+  remain explicitly planned.
+
+## [2026-09-15] refresh | metrology, Merkle, and observability concepts
+- Pages created: 0
+- Pages updated: 3
+- Dead links fixed: 0
+- Orphans resolved: 0
+- Stale pages refreshed: 3
+- Aspirational content flagged: 0
+- Re-verified signal derivation, Merkle hashing, and SDK/oracle PHI safety
+  against current source and tests. Corrected the observability page's stale
+  `redact_phi` default from `False` to the current safety default `True`.
+
+## [2026-09-15] refresh | persistent memory, Smart BAA, and telemetry
+- Pages created: 0
+- Pages updated: 3
+- Dead links fixed: 0
+- Orphans resolved: 0
+- Stale pages refreshed: 3
+- Aspirational content flagged: 0
+- Re-verified the JSONL TrustVault bridge, Smart BAA state machine/factory,
+  and SDK-to-oracle telemetry pipeline. Corrected telemetry ingestion's stale
+  `redact_phi` default from `False` to the current safety default `True`.
+
+## [2026-09-15] refresh | remaining architecture and planned concepts
+- Pages created: 0
+- Pages updated: 5
+- Dead links fixed: 0
+- Orphans resolved: 0
+- Stale pages refreshed: 5
+- Aspirational content flagged: 0
+- Re-verified A2A negotiation and ZK-ML remain explicitly planned, market
+  contracts are source-backed but live deployment requires independent
+  evidence, the Xibalba operating model's runtime claims are externally
+  scoped, and the cross-repository dependency boundaries remain current.
