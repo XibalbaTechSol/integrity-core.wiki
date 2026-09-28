@@ -1,5 +1,113 @@
 # Integrity Protocol Wiki — Log
 
+## [2026-09-28] integrate | A3 Shield and Cortex migrations merged
+
+- Merged xibalba-shield#39: labeled/HMAC-protected Hermes exports, separate device-auth keys,
+  SDK JCS for Shield hash/signature inputs, and v2 signed-artifact metadata with regression tests.
+- Merged xibalba-cortex#32: profile-DID-first identity resolution and SDK JCS for Cortex store and
+  Oracle receipt hash inputs; `XIBALBA_AGENT_ID` remains an explicit override.
+- Reconciled the A3 checkboxes in `docs/EXECUTION_PLAN.md`; remaining work is in later A5/A6 and
+  Phase B/C gates rather than the completed A3 sibling migrations.
+
+## [2026-09-28] docs | execution-plan authority recorded
+
+- `docs/DOCUMENT_STATUS.yaml` now records `docs/EXECUTION_PLAN.md` as the current execution
+  authority; the older `docs/IMPLEMENTATION_PLAN.md` remains available as historical context
+  pending the rest of A5's archive/merge work.
+- The corresponding A5 checkbox is complete; `python3 scripts/plan_progress.py` reports 53/201
+  plan items complete.
+- Refreshed `docs/wiki/architecture/repository-implementation-plans.md` to point at the new
+  authority and retain the cross-repository plan map.
+
+## [2026-09-28] fix | wiki table-of-contents drift
+
+- Regenerated the two pages reported by `python3 scripts/wiki_toc.py --check`:
+  `concepts/local-metrology.md` and `entities/integrity-oracle.md`.
+- Only stale in-page anchors changed; the page content and source-backed claims were unchanged.
+
+## [2026-09-28] create | bounded ecosystem status summary
+
+- Added root `STATUS.md` (under the A5 150-line cap) as a current-state summary with explicit
+  phase, product-boundary, evidence, and readiness limits.
+- Linked it from the repository implementation-plan wiki page; detailed sequencing and evidence
+  remain in `docs/EXECUTION_PLAN.md` and the cited source documents.
+
+## [2026-09-28] refactor | SDK connector dependencies become opt-in
+
+- Removed chain, registration, telemetry, hook, and HTTP connector packages from
+  `integrity-sdk`'s base dependencies; consumers that use those surfaces install the
+  `[connector]` extra explicitly.
+- Updated the SDK README, repository setup target, CI, and testing guidance; regenerated the
+  lockfile. Validation: SDK suite 440 passed, 3 skipped with connector and MLflow extras.
+
+## [2026-09-28] feat | SDK core: JCS, Merkle, signed packs, decision contract, receipts
+
+- New `integrity_sdk.core` (EXECUTION_PLAN.md A2), dependency-light (cryptography, base58, jcs,
+  pycryptodome, pyyaml):
+  - `jcs`: the single RFC 8785 canonicalization (`bcc.canonical_json_bytes` delegates to it).
+  - `merkle`: the StateAnchor/OpenZeppelin convention, shared with `vault.py`, checked against
+    `spec/vault-merkle` vectors.
+  - `packs`: every file, including Rego, is hashed; loading accepts only a trusted signature over
+    a byte-identical recompile, and hands the evaluator the bytes it verified.
+  - `decision`: `permit` means permitted; no-match takes the pack's per-class default;
+    evaluator errors, a missing pack, undeclared classes and malformed results deny;
+    `INTEGRITY_*` reason codes are reserved for the gate; shadow mode never blocks.
+  - `receipts`: Ed25519-signed, hash-chained, checkpointed; HMAC-protected identifiers; offline
+    inclusion proofs. A checkpoint detects tail truncation.
+- Evidence: SDK unit suite 332 passed, 8 skipped; core tests 60; the sample pack Rego was
+  evaluated with real OPA 1.18.2 (undefined result → no-match default).
+- Boundary: not yet used by Shield or BCC (B2); memory-provider interface, the single OPA client
+  and HTTP identity remain in A2.
+
+## [2026-09-28] refactor | IntegrityKernel: adapter-registry hook removed, assurance tier switchable
+
+- EXECUTION_PLAN.md A4. `IntegrityKernel` drops the `AdapterRegistry`/`IAdapter` hook (former
+  10th/11th constructor arguments) and gains an immutable `requireAssuranceTier` (10th argument).
+  `false` removes only the ZK assurance-tier gate; budgets, reputation floor and snapshot
+  staleness still bind. `evm_version = "cancun"` is pinned in `foundry.toml`.
+- Why the hook went: adapters are compile-time pack transducers, and the hook passed the outer
+  `execute()` `msg.value` (0 for a self-spend), so a spend adapter never denied (recorded live in
+  `SubmitKernelBridgeUserOp.s.sol`, Case 2).
+- Evidence: `forge test` 527 passed, 1 skipped (46 suites; the 7 registry-hook tests left with the
+  feature, 7 tier-flag tests added).
+- Boundary: the Base Sepolia `experimentalPhase1Reference` kernel is marked legacy in
+  `deployments.baseSepolia.json`; nothing was redeployed. `registry/` and `licence/` sources remain
+  until A1 cuts them.
+
+## [2026-09-28] fix | Agent private keys leave the harness root
+
+- `integrity_sdk.did` now keeps private keys outside every harness root
+  (`$INTEGRITY_DID_HOME` or `~/.integrity/did`, under `profiles/<root hash>/`);
+  the root holds only the public `agent.did.json`. A key store configured
+  inside the root is rejected.
+- Harness roots are no longer chosen by env-var precedence: `HERMES_HOME`,
+  `CODEX_HOME` and `CLAUDE_CONFIG_DIR` must agree, or `INTEGRITY_PROFILE_ROOT`
+  must name one.
+- Keys from the previous in-root layout are relocated on first use (copy,
+  verify, delete); conflicts fail closed. The MCP server resolves keys through
+  the same function.
+- Evidence: SDK unit suite 262 passed, 8 skipped; the 10 new layout tests fail
+  against the previous code.
+- Boundary: xibalba-shield/xibalba-cortex callers of the SDK were not checked
+  in this change; any that read `.integrity/identity.json` directly need the
+  DID file instead.
+
+## [2026-09-17] docs | AIS implementation handoff and deployment boundary
+
+- Added a dated handoff separating local mathematical correctness and
+  implementation consistency from evidence integrity, predictive validity,
+  operational usefulness, and production readiness.
+- Recorded that read-only Base Sepolia selector calls did not establish
+  assurance-tier enforcement on the deployed template. No chain mutation was
+  made; legacy clone migration remains an explicit design and authorization gate.
+- Updated the AIS wiki to distinguish local tier-cap implementation from live
+  deployment status and to state that risk/trust predictive validity is not
+  established without time-separated real outcome labels.
+- Verified that the catalog's 35 links resolve; the lint script's 33-page
+  count omits the two `architecture/` pages because it only scans concepts,
+  entities, comparisons, and queries. One unrelated stale-page warning remains
+  for `concepts/test-status-tree-binding.md`.
+
 ## [2026-09-05] feat | Periodic single-flight Merkle anchoring
 
 - Closed Production Readiness Gate 5 locally: non-empty partial Behavioral Commitment Chain
@@ -3780,3 +3888,7 @@ writeup: PRODUCTION_GAPS.md §18.
   contracts are source-backed but live deployment requires independent
   evidence, the Xibalba operating model's runtime claims are externally
   scoped, and the cross-repository dependency boundaries remain current.
+## [2026-09-18] SDK profile identity and telemetry retention
+- Updated the SDK and Oracle entity pages for profile-bound identity continuity, durable BCC nonces, adapter attribution, and the OTEL retention migration.
+- SDK suite: 356 passed, 8 failed, 3 skipped; failures remain in health/market integration and sampled-content expectations.
+- Cortex and core changes are being published on feature branches; do not merge until CI and the failing cases are resolved.

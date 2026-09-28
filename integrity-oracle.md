@@ -1,7 +1,7 @@
 ---
 title: integrity-oracle
 created: 2026-07-07
-updated: 2026-09-14
+updated: 2026-09-18
 type: entity
 tags: [infrastructure, metrics, layer-2, tokenomics]
 confidence: high
@@ -23,6 +23,7 @@ source_files:
   - integrity-oracle/backend/migrations/0001_init.sql
   - integrity-oracle/backend/migrations/0002_markets_and_judge.sql
   - integrity-oracle/backend/migrations/0003_agent_did_document.sql
+  - integrity-oracle/backend/migrations/0021_otel_retention.sql
 ---
 
 The off-chain brain (Rust, Axum, Postgres, Redis, `alloy`): it ingests agent
@@ -42,7 +43,8 @@ this is the **only** backend that ever reads on-chain state.
   - [Contract-ownership + Integrity Health reads: GET /v1/agent/{id}/contracts, /baas](#contract-ownership-integrity-health-reads-get-v1-agent-id-contracts-baas)
   - [Verifiable Credentials: GET /v1/agent/{id}/vc](#verifiable-credentials-get-v1-agent-id-vc)
   - [Network benchmarks + protocol stats: GET /v1/benchmarks, /v1/stats](#network-benchmarks-protocol-stats-get-v1-benchmarks-v1-stats)
-  - [XNS resolution: GET /v1/xns/resolve?handle=, GET /v1/agent/{id}/handle](#xns-resolution-get-v1-xns-resolve-handle-get-v1-agent-id-handle)
+  - [XNS handle directory (Oracle-local, primary): GET /v1/xns/available, GET /v1/xns/handle/{handle}, POST /v1/xns/claim](#xns-handle-directory-oracle-local-primary-get-v1-xns-available-get-v1-xns-handle-handle-post-v1-xns-claim)
+  - [On-chain XNS alias resolution (secondary): GET /v1/xns/resolve?handle=, GET /v1/agent/{id}/handle](#on-chain-xns-alias-resolution-secondary-get-v1-xns-resolve-handle-get-v1-agent-id-handle)
   - [Governance: GET /v1/governance/proposals](#governance-get-v1-governance-proposals)
   - [GET /v1/agent/{id}/wallet](#get-v1-agent-id-wallet)
   - [Server-side telemetry-signal re-derivation (derive.rs)](#server-side-telemetry-signal-re-derivation-derive-rs)
@@ -212,15 +214,34 @@ cheaply derive from its per-agent loop: marketplace volume (sum of cached market
 `total_staked`) + `A2ACapitalPool` escrow/release totals; `tvl` is composed client-side
 for a single source of truth.
 
-### XNS resolution: `GET /v1/xns/resolve?handle=<h>`, `GET /v1/agent/{id}/handle`
+### XNS handle directory (Oracle-local, primary): `GET /v1/xns/available`, `GET /v1/xns/handle/{handle}`, `POST /v1/xns/claim`
 
-Live reads of the `XibalbaNameService` singleton. `/xns/resolve` maps a human handle →
-`SovereignAgent` (and, best-effort via `db::did_by_sovereign_agent`, the reverse DID);
-`resolve_handle` gates on `handleExists` first since the contract's `resolve()` reverts
-on an unclaimed handle, so an unregistered handle returns a null address, not an error.
-`/agent/{id}/handle` is the reverse: an agent's `primaryHandle`. Both return
+As of 2026-09-26 (PRODUCTION_GAPS.md #71) this, not the on-chain resolver below, is the
+primary XNS system: a chat-app-style unique handle per agent, chosen by the user, stored in
+the oracle's own `xns_handles` Postgres table (`agent_id` PK, unique index on
+`lower(handle)`), independent of chain state entirely. `GET /v1/xns/available?handle=<h>`
+checks availability and returns suggested alternatives when taken; `GET
+/v1/xns/handle/{handle}` resolves a handle → `agent_id`; `POST /v1/xns/claim` claims a
+handle for an agent (409 if taken). `POST /v1/agent/register` now takes a mandatory
+`handle` and claims it transactionally with primitive registration
+(`db::register_agent_with_handle`) — every agent registered from here on has a handle
+unconditionally; `list_agents` sources it via `db::get_xns_handles_for_agents`. Agents
+without a handle (registered before this change) are identified by DID. Consumed by
+`XNSSearchService` (dashboard) for search, availability, and claim.
+
+### On-chain XNS alias resolution (secondary): `GET /v1/xns/resolve?handle=<h>`, `GET /v1/agent/{id}/handle`
+
+Live reads of the `XibalbaNameService` singleton — now an optional, explicitly secondary
+*alias* listing, not the primary handle system (see above). `/xns/resolve` maps a human
+handle → `SovereignAgent` (and, best-effort via `db::did_by_sovereign_agent`, the reverse
+DID); `resolve_handle` gates on `handleExists` first since the contract's `resolve()`
+reverts on an unclaimed handle, so an unregistered handle returns a null address, not an
+error. `/agent/{id}/handle` is the reverse: an agent's `primaryHandle`. Both return
 `MissingSingleton` (**HTTP 400**) until XNS is deployed on the target network — an honest
-"not deployed", never a fabricated handle. Consumed by `XNSSearchService` + `DIDExplorer`.
+"not deployed", never a fabricated handle. Registering an on-chain alias for an
+Oracle-claimed handle is not yet built (`XNSRegisterForm.tsx`, which wrote directly to this
+contract, was removed 2026-09-26 — see PRODUCTION_GAPS.md #71 — because it bypassed the
+Oracle-local uniqueness table and could disagree with it about who holds a handle).
 
 ### Governance: `GET /v1/governance/proposals`
 
@@ -245,13 +266,13 @@ built this pass.
 ### Server-side telemetry-signal re-derivation (`derive.rs`)
 
 `POST /v1/telemetry/ingest` does not trust a client's self-reported
-`derived_signals` — it independently recomputes entropy/grounding/sacrifice
-server-side from the same signed request's raw `otel_spans` content
-(`backend/src/derive.rs`, mirroring `integrity_sdk/telemetry/derive.py`'s
-algorithms closely enough that results agree), and derives compliance
-separately via a live on-chain "wins" check. Only the oracle's own
-recomputation feeds `telemetry_events`/[AIS](ais.md) — the
-client's claim is stored purely as an audit-trail comparison. Two
+`derived_signals`. It independently recomputes entropy/grounding from the same
+signed request's raw `otel_spans` content and accepts sacrifice/compliance only
+from independently admissible evidence. Token-derived sacrifice and client
+compliance remain audit-only proxies and fail closed in authoritative AIS when
+their evidence is absent. Only the oracle's own admissible values feed
+`telemetry_events`/[AIS](ais.md) — the client's claim is stored
+purely as an audit-trail comparison. Two
 polarity/calibration bugs were fixed at this exact call site in the same
 pass: `performance_variance` was receiving the SDK's stability-score
 polarity (1.0=best) into a column `scoring-core` treats as a true variance
