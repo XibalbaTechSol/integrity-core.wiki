@@ -44,7 +44,7 @@ scoring and sensitive BCC policy decisions.
 
 ## The design
 
-The idea: an agent's [AIS](ais.md) *ceiling* (not just its measured score)
+The idea: an agent's [AIS](ais) *ceiling* (not just its measured score)
 is tied to how strongly its identity is verified, so a freshly
 created, unverified agent can never simply out-score a hardware-attested
 institutional one.
@@ -81,13 +81,13 @@ Tier 1 as "hardware-tethered" and Tier 2/3 verification building on a
 `did:xibalba:<hardware_hash>` derived by hashing CPU model, MAC address,
 and OS `machine-id`. **This does not match the current design.** Identity
 in this rewrite is a software-held Ed25519/secp256k1 keypair (see
-[DID](did.md)) — there is no hardware fingerprint anywhere in
+[DID](did)) — there is no hardware fingerprint anywhere in
 `integrity-sdk`/`integrity-cli` today, and the corrected long-term roadmap
 (README's "Identity & hardware trust" table) points at a different, more
 credible mechanism: keys tethered to a real TEE/SGX enclave or an HSM (AWS
 KMS, FIPS 140-2 Level 3), verified via genuine remote attestation
 (AWS Nitro/Intel SGX), not a locally-computed hardware hash a host could
-freely fabricate. [integrity-sdk](integrity-sdk.md)'s
+freely fabricate. [integrity-sdk](integrity-sdk)'s
 `security/attestation.py` and the Oracle's `attestation.rs` implement real AWS
 Nitro document and certificate-chain verification — proof *generation* needs
 real enclave hardware this environment doesn't have. Treat any
@@ -102,4 +102,4 @@ verification code exists in `contracts/` or `integrity-sdk/` today — noted
 here only because it is a plausible additional institutional binding, not
 because it's built.
 
-Related: [DID](did.md), [AIS](ais.md), [agent primitives](agent-primitives.md).
+Related: [DID](did), [AIS](ais), [agent primitives](agent-primitives).

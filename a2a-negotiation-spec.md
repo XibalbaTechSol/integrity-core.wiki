@@ -23,7 +23,7 @@ libp2p/Waku) landing in a signed on-chain deal.
 ## Not the same thing as today's `A2ACapitalPool`
 
 Easy to conflate with the real, live `A2ACapitalPool.sol` — documented in
-[Integrity Market](integrity-market.md) — they are not the same mechanism. `A2ACapitalPool` is a simpler, **direct
+[Integrity Market](integrity-market) — they are not the same mechanism. `A2ACapitalPool` is a simpler, **direct
 allocation** primitive: an allocator unilaterally escrows funds to a target
 agent gated on live AIS, no negotiation. The A2A negotiation protocol
 described here is a genuinely different, unbuilt design: agents
@@ -39,9 +39,9 @@ request schema (`task_type`/`max_price`/`deadline`/`min_ais`), a signed
 contract that does not exist in this rewrite's `contracts/` at all (it was
 part of the old singleton-era prototype). None of this — the P2P layer,
 the message schemas, or the contract extensions — has been built against
-the current [IntegrityMarket](integrity-market.md)/`XibalbaAgentRegistry`
+the current [IntegrityMarket](integrity-market)/`XibalbaAgentRegistry`
 architecture. Any future implementation should extend
-[Interface Contract §6.8](INTERFACE_CONTRACT.md#68-agent-contract-ownership-a-formal-protocol-primitive)'s
+[Interface Contract §6.8](INTERFACE_CONTRACT#68-agent-contract-ownership-a-formal-protocol-primitive)'s
 agent-contract-ownership pattern rather than reviving the old contract.
 
-Related: [Integrity Market](integrity-market.md), [agent primitives](agent-primitives.md).
+Related: [Integrity Market](integrity-market), [agent primitives](agent-primitives).

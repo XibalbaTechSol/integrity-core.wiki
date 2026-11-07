@@ -13,7 +13,7 @@ source_files:
 FastAPI + Postgres service owning **user-facing account data only** —
 accounts, developer API keys, which agent DIDs a human user has claimed as
 theirs, and demo-run request history. It is the strictly non-chain half of
-the backend split (see [Interface Contract](INTERFACE_CONTRACT.md)
+the backend split (see [Interface Contract](INTERFACE_CONTRACT)
 §6.10, §13): it never imports `web3`/`alloy`-equivalent tooling and never
 reads a `deployments.*.json` file.
 
@@ -47,7 +47,7 @@ already 256 bits of entropy, unlike a human password). `GET /me/agents` /
 agent state locally. `POST /demo/run` / `GET /demo/runs` — records that a
 run was *requested*, starting at `status='pending'`; this service never
 orchestrates a demo or fabricates a `'completed'` result (that's
-[integrity-dashboard](integrity-dashboard.md)'s `demo/` engine, a separate process).
+[integrity-dashboard](integrity-dashboard)'s `demo/` engine, a separate process).
 
 ## Custodial app-wallet (added 2026-07-25)
 
@@ -163,7 +163,7 @@ succeeds; `docker compose up -d --no-deps userapi` boots against
 
 `app/main.py` had no CORS policy before this pass — a real, hard-blocking
 gap for the one browser caller this service exists to serve
-([integrity-dashboard](integrity-dashboard.md)'s dashboard, a different origin by
+([integrity-dashboard](integrity-dashboard)'s dashboard, a different origin by
 construction). Fixed with `CORSMiddleware` (`allow_origins=["*"]`,
 `allow_credentials=False` — every authenticated call carries a bearer JWT,
 never a cookie, so this is safe). Verified: all 51 pytest tests unaffected
@@ -172,9 +172,9 @@ cross-origin call from `integrity-dashboard` now succeeds
 (`integrity-dashboard/e2e/auth.spec.ts`, against a real `uvicorn` instance
 `integrity-dashboard/e2e/global-setup.ts` now boots on its own ephemeral
 Postgres database, port 8093 for E2E — see
-[Interface Contract](INTERFACE_CONTRACT.md) §14).
+[Interface Contract](INTERFACE_CONTRACT) §14).
 
-Related: [integrity-oracle](integrity-oracle.md) (the only service this
-one talks to), [DID](did.md), [Interface Contract](INTERFACE_CONTRACT.md) §13-§14,
-[integrity-dashboard](integrity-dashboard.md) (the one real caller of this service's
+Related: [integrity-oracle](integrity-oracle) (the only service this
+one talks to), [DID](did), [Interface Contract](INTERFACE_CONTRACT) §13-§14,
+[integrity-dashboard](integrity-dashboard) (the one real caller of this service's
 auth endpoints).

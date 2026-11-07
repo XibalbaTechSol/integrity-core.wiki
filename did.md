@@ -38,20 +38,20 @@ document:
 
 **Fingerprint (load-bearing).** The `<fingerprint>` is the **full**
 `sha256(pubkey)` (64 hex chars) — not the raw key and not a truncation. This is
-consistent across [integrity-sdk](integrity-sdk.md) and
-[integrity-cli](integrity-cli.md), and it's why a
-[BCC commitment](bcc.md) must carry the public key separately (a hash can't be
+consistent across [integrity-sdk](integrity-sdk) and
+[integrity-cli](integrity-cli), and it's why a
+[BCC commitment](bcc) must carry the public key separately (a hash can't be
 reversed to the key): the verifier binds the carried key by re-checking
 `sha256(pubkey) == fingerprint`.
 
 **EVM binding.** An agent also holds a separate secp256k1 EVM wallet (used to
-[deploy its own contracts](agent-primitives.md)). The SDK/CLI bind it to the DID
+[deploy its own contracts](agent-primitives)). The SDK/CLI bind it to the DID
 by adding a CAIP-10 `blockchainAccountId` verification method
 (`eip155:<chainId>:<0xADDRESS>`, type `EcdsaSecp256k1RecoveryMethod2020`), so
 resolving the DID yields the agent's on-chain address.
 
-Implemented for real in [integrity-cli](integrity-cli.md)
+Implemented for real in [integrity-cli](integrity-cli)
 (`identity.py` — hand-rolled base58, verified against the reference `base58`
-package) and [integrity-sdk](integrity-sdk.md) (`did.py`).
+package) and [integrity-sdk](integrity-sdk) (`did.py`).
 
-See [Interface Contract §4.1](INTERFACE_CONTRACT.md#41-did-document-producedconsumed-by-integrity-sdk-integrity-oracle).
+See [Interface Contract §4.1](INTERFACE_CONTRACT#41-did-document-producedconsumed-by-integrity-sdk-integrity-oracle).

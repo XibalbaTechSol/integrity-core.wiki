@@ -24,9 +24,9 @@ source_files:
 ---
 
 The Solidity/Foundry package (solc 0.8.28): the on-chain substrate of the AI Agent Control Layer.
-It implements the [7 agent primitives](agent-primitives.md), the
+It implements the [7 agent primitives](agent-primitives), the
 factory that clones them, the shared registries, the `$ITK` token, the
-[Integrity Health](compliance-gate.md) HIPAA vertical, and the
+[Integrity Health](compliance-gate) HIPAA vertical, and the
 on-chain reputation settlement contracts on Base L2.
 
 ## Table of contents
@@ -56,9 +56,9 @@ even though the ordinary contract unit tests can pass.
 - **Singletons:** `IntegrityToken` ($ITK), `UltraPlonkVerifier`,
   `XibalbaAgentRegistry`, `IntegrityIdentityReadV1` (future genesis deployments),
   `XibalbaNameService` (XNS, added 2026-07-11 — see
-  below), `IntegrityGovernance` (added 2026-07-25 — see [Governance](governance.md)),
+  below), `IntegrityGovernance` (added 2026-07-25 — see [Governance](governance)),
   `DomainRegistry`, plus the Integrity Health stack (`CoveredEntityRegistry`,
-  `SmartBAAFactory`/`SmartBAA` — see [Smart BAA](smart-baa.md) —
+  `SmartBAAFactory`/`SmartBAA` — see [Smart BAA](smart-baa) —
   `HIPAAGuardrailRegistry`, `AgentAuthorityResolver`, `EHRGate`).
 - **Factory:** `AgentPrimitivesFactory.registerPrimitives(...)` clones the 5 and
   atomically registers all 7 addresses in `XibalbaAgentRegistry`.
@@ -66,7 +66,7 @@ even though the ordinary contract unit tests can pass.
   (EIP-1167 clone template, one clone per market), `MarketFactory`
   (singleton — any registered agent deploys+owns its own market clone),
   `A2ACapitalPool` (singleton — agent-to-agent capital escrow). See
-  [Integrity Market](integrity-market.md) for the full design;
+  [Integrity Market](integrity-market) for the full design;
   deployed via the separate incremental `DeployMarkets.s.sol`, not genesis
   `Deploy.s.sol`.
 - **`XibalbaNameService` (XNS, `contracts/src/framework/XibalbaNameService.sol`,
@@ -93,7 +93,7 @@ even though the ordinary contract unit tests can pass.
   callData)` action is fixed at propose time and run verbatim (no
   accept-actions-at-execute path → actions can't be mutated between vote and
   execute), `nonReentrant`, gated on an ETA + a bounded `GRACE_PERIOD`. Full
-  design + lifecycle: [Governance](governance.md).
+  design + lifecycle: [Governance](governance).
 - **`IntegrityIdentityReadV1` (`contracts/src/kernel/IntegrityIdentityReadV1.sol`,
   added 2026-08-17):** a read-only Integrity identity discovery facade over
   `XibalbaAgentRegistry`. It resolves by DID, DID hash, and `SovereignAgent`,
@@ -102,7 +102,7 @@ even though the ordinary contract unit tests can pass.
   against live account roles. It is informed by a pinned ERC-8004 Draft revision
   but explicitly non-conformant: no ERC-721 token, owner, transfer, approval,
   wallet-proof, metadata-write, event, reputation-feedback, validation, or ERC-165
-  surface. See [Interface Contract](INTERFACE_CONTRACT.md) §6.1a.
+  surface. See [Interface Contract](INTERFACE_CONTRACT) §6.1a.
 - **`AgentAuthorityResolver` (`contracts/src/framework/AgentAuthorityResolver.sol`):**
   a read-only adapter used by `EHRGate` to resolve AIS for both sovereign clone-set
   agents and enterprise StateAnchor-only agents. It reads sovereign AIS from the
@@ -126,7 +126,7 @@ even though the ordinary contract unit tests can pass.
 
 - **Call-routing:** every clone's admin is the agent's `SovereignAgent` contract;
   state changes route through `SovereignAgent.execute` (one bootstrap exception —
-  see [agent primitives](agent-primitives.md)).
+  see [agent primitives](agent-primitives)).
 - **Clone-init footgun guarded:** inline field initializers (`= 3 days`) compile
   into the constructor, which clones never run — every such default is set in
   `initialize` instead (`Slasher.disputeWindow`, `ReputationRegistry.reportingPeriod`).
@@ -165,7 +165,7 @@ an otherwise rejected operation.
 - **Deployed to Base Sepolia** (chainId 84532): `XibalbaAgentRegistry` at
   `0x72e21e44AdD6d6e7CAa02eaedF078630afC40819`, `AgentPrimitivesFactory` at
   `0x215f39C8a2Cea2F8c6976fA10bbf48479825aD6e`, plus the market-layer
-  singletons (see [Integrity Market](integrity-market.md)). Full
+  singletons (see [Integrity Market](integrity-market)). Full
   set in `deployments.baseSepolia.json`. **`XibalbaNameService` and
   `IntegrityGovernance` are both wired into `Deploy.s.sol` (genesis) and
   verified against local anvil, but not yet broadcast to Base Sepolia** —
@@ -199,7 +199,7 @@ an otherwise rejected operation.
   **existing Base Sepolia address
   still contains the older fail-closed placeholder bytecode**, so source capability
   must not be described as deployed capability until a separately approved verifier
-  deployment is read back and exercised on-chain. See [ZKP](integrity-zkp.md) and
+  deployment is read back and exercised on-chain. See [ZKP](integrity-zkp) and
   `PRODUCTION_GAPS.md` §26.
 - `CCIPReputationBridge.sol` — **reworked 2026-07-11**, no longer a gap in the
   sense of being architecturally incompatible with the per-agent clone model: it
@@ -221,13 +221,13 @@ memory `StateAnchor`, but admin is the funder EOA directly (a protocol singleton
 an agent-owned primitive, so no `SovereignAgent.execute` routing is needed). Writes
 `.singletons.ProtocolEvidenceAnchor` when that key already exists in the deployments
 file, otherwise logs the address for a reviewed manual edit, exactly like `DeployXns`.
-See [bcc_middleware](bcc_middleware.md)'s "Evidence anchoring now targets a dedicated
+See [bcc_middleware](bcc_middleware)'s "Evidence anchoring now targets a dedicated
 contract" section for why this exists. Verified end to end against a real local anvil.
 The Base Sepolia manifest still has no `ProtocolEvidenceAnchor` entry. The owner approved
 that incremental broadcast on 2026-11-03; the identical script passed an Anvil dry run
 (chain 31337, 852,992 gas). No testnet transaction has been sent. Live use is pending a
 rotated testnet-only signer with owner-only permissions; local evidence is not deployment proof.
 
-Related: [agent primitives](agent-primitives.md),
-[ComplianceGate](compliance-gate.md),
-[Interface Contract](INTERFACE_CONTRACT.md).
+Related: [agent primitives](agent-primitives),
+[ComplianceGate](compliance-gate),
+[Interface Contract](INTERFACE_CONTRACT).

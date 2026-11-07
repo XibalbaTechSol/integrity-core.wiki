@@ -61,7 +61,7 @@ contract is still named "UltraPlonk"). Pinned versions: `nargo`
 The one real circuit is `integrity-zkp/circuit/src/main.nr` — a **key/intent binding
 proof**, not a proof about AIS computation or any behavioral-metric
 arithmetic. Full formula and domain-tag detail lives on
-[integrity-zkp](integrity-zkp.md); summarized here only for
+[integrity-zkp](integrity-zkp); summarized here only for
 pipeline context: given a private `secret_key` (KDF'd off-circuit from the
 agent's real Ed25519 seed) and a private `intent_payload_hash` (the BCC
 object's SHA-256 `intended_state_hash`, reduced to a `Field`), the circuit
@@ -204,7 +204,7 @@ flowchart LR
 | Base Sepolia verifier | **Older fail-closed placeholder remains deployed** |
 | Verifier regeneration | Circuit-side Makefile targets exist; adoption/deployment remains reviewed and manual |
 
-See [Interface Contract §5](INTERFACE_CONTRACT.md#5-zero-knowledge-proving-pipeline-must-be-real-end-to-end)
+See [Interface Contract §5](INTERFACE_CONTRACT#5-zero-knowledge-proving-pipeline-must-be-real-end-to-end)
 for the normative pipeline boundary and
-[integrity-zkp](integrity-zkp.md) for the circuit's concrete field,
+[integrity-zkp](integrity-zkp) for the circuit's concrete field,
 hash, and domain-separation conventions.

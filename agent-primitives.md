@@ -15,13 +15,13 @@ source_files:
 > **Not to be confused with the four foundational primitives — or the kernel's three.** This
 > page is about the seven **contracts** an agent owns (the `PrimitiveSet`). The four
 > *foundational* primitives — memory, agent-owned contracts, authority, reputation — are
-> **concepts**, documented in [The Four Foundational Primitives](foundational-primitives.md).
+> **concepts**, documented in [The Four Foundational Primitives](foundational-primitives).
 > This page is one of them (#2, Agent-Owned Contracts) expressed in Solidity; the other
 > three are not contracts at all. A third, unrelated sense also exists: the **kernel
 > primitives** (spec v3.2 §4.4) — value conservation, metered-rights depletion, and
 > replay-domain monotonicity — are invariants `IntegrityKernel` enforces for adapters, live
 > in `contracts/src/kernel/`, and are not part of this page's `PrimitiveSet` at all (see the
-> naming box in [The Four Foundational Primitives](foundational-primitives.md)).
+> naming box in [The Four Foundational Primitives](foundational-primitives)).
 
 The defining architecture of the Integrity Protocol: **an agent owns and
 deploys its own on-chain contracts.** There is no privileged factory that
@@ -46,10 +46,10 @@ cryptographic proof of who controls the identity.
 |---|---|---|---|
 | 1 | `SovereignAgent` | direct (agent's wallet) | Account contract: DID, cached AIS, `execute`, controller rotation |
 | 2 | `StateAnchor` | direct (agent's wallet) | Per-agent tamper-evident Merkle-root anchor |
-| 3 | `ReputationRegistry` | EIP-1167 clone | Per-agent [AIS](ais.md) ledger + ZK-boost bookkeeping |
+| 3 | `ReputationRegistry` | EIP-1167 clone | Per-agent [AIS](ais) ledger + ZK-boost bookkeeping |
 | 4 | `Slasher` | EIP-1167 clone | Per-agent $ITK stake / dispute-gated slashing |
-| 5 | `VerifierRegistry` | EIP-1167 clone | Per-agent versioned [ZK verifier](zkp.md) pointer |
-| 6 | `ComplianceGate` | EIP-1167 clone | Per-agent [regulated-industry gate](compliance-gate.md) |
+| 5 | `VerifierRegistry` | EIP-1167 clone | Per-agent versioned [ZK verifier](zkp) pointer |
+| 6 | `ComplianceGate` | EIP-1167 clone | Per-agent [regulated-industry gate](compliance-gate) |
 | 7 | `AgentProfile` | EIP-1167 clone | Per-agent domain membership + metadata |
 
 **2 direct + 5 clones.** The two direct deploys are what make the identity
@@ -72,8 +72,8 @@ cannot be trusted to arbitrate its own slashing dispute.
 
 ## Registration sequence
 
-Performed by the [Integrity SDK](integrity-sdk.md) /
-[integrity-cli](integrity-cli.md), each step signed by the agent's
+Performed by the [Integrity SDK](integrity-sdk) /
+[integrity-cli](integrity-cli), each step signed by the agent's
 own wallet (except the initial funding):
 
 1. Fund the agent wallet with ETH + $ITK from the protocol funder wallet.
@@ -81,7 +81,7 @@ own wallet (except the initial funding):
 3. Deploy `StateAnchor` (direct), admin = the SovereignAgent contract.
 4. Grant the oracle `ANCHOR_ROLE` on the StateAnchor, via `SovereignAgent.execute`.
 5. `AgentPrimitivesFactory.registerPrimitives` — clones the 5, registers all 7
-   in [`XibalbaAgentRegistry`](contracts.md).
+   in [`XibalbaAgentRegistry`](contracts).
 
 ```mermaid
 sequenceDiagram
@@ -110,8 +110,8 @@ sequenceDiagram
   transactions; the contracts persist on-chain.
 - **Resolution, not storage** — per-agent addresses are never in a static
   deployments file; consumers resolve them live from `XibalbaAgentRegistry`
-  (the [oracle](integrity-oracle.md) caches them). See
-  [Interface Contract §6](INTERFACE_CONTRACT.md).
+  (the [oracle](integrity-oracle) caches them). See
+  [Interface Contract §6](INTERFACE_CONTRACT).
 
 ## Sovereign vs. Centralized Deployment Topologies
 
@@ -122,7 +122,7 @@ When developers extend the protocol or deploy new contracts, they must explicitl
 * **Custody**: The admin/owner role is assigned to the agent's `SovereignAgent` contract address. 
 * **Call Routing**: Admin actions (such as declaring compliance flags or updating metadata) must be routed via `SovereignAgent.execute(target, value, data)`.
 * **Use Cases**:
-  * Individual prediction clones (e.g., [IntegrityMarket](integrity-market.md)).
+  * Individual prediction clones (e.g., [IntegrityMarket](integrity-market)).
   * Bespoke agent-to-agent task and service escrows.
   * Private, agent-specific data attestation vaults.
 * **Implications**: High gas efficiency (cloning avoids full bytecode deployment costs), sandboxed stake/liabilities, and unified controller rotation (compromised EOA keys can be rotated without modifying the individual clones).
@@ -138,5 +138,5 @@ When developers extend the protocol or deploy new contracts, they must explicitl
   * Regulatory whitelists (e.g., `CoveredEntityRegistry` for verified healthcare institutions).
 * **Implications**: Consolidated liquidity, centralized governance guardrails (auditing covered entities before allowing BAAs), and platform-wide parameters that cannot be manipulated by individual agents.
 
-Related: [contracts](contracts.md),
-[ComplianceGate](compliance-gate.md), [AIS](ais.md).
+Related: [contracts](contracts),
+[ComplianceGate](compliance-gate), [AIS](ais).

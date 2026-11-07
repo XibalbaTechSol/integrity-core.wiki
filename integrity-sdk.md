@@ -42,7 +42,7 @@ source_files:
 ---
 
 
-The primary developer SDK for building autonomous agents on top of Integrity Protocol (Python 3.12+). It provides the complete toolkit to give an AI agent a self-sovereign cryptographic identity, compile and load [Policy Packs](policy-packs.md), intercept tool calls via [BCC pre-execution hooks](bcc.md), stream privacy-preserving OpenTelemetry, and calculate local metrology.
+The primary developer SDK for building autonomous agents on top of Integrity Protocol (Python 3.12+). It provides the complete toolkit to give an AI agent a self-sovereign cryptographic identity, compile and load [Policy Packs](policy-packs), intercept tool calls via [BCC pre-execution hooks](bcc), stream privacy-preserving OpenTelemetry, and calculate local metrology.
 become a self-sovereign, on-chain, reputation-bearing participant.
 
 ## Table of contents
@@ -80,7 +80,7 @@ transitive base dependencies.
 ## Two keypairs
 
 - **DID key** (`did.py`) — Ed25519, `did:integrity:<sha256(pubkey)>`, signs
-  [BCC commitments](bcc.md) and telemetry.
+  [BCC commitments](bcc) and telemetry.
 - **EVM wallet** (`wallet.py`) — secp256k1, encrypted V3 keystore, signs on-chain
   deploys. Bound to the DID via a CAIP-10 `blockchainAccountId` verification
   method (`attach_evm_account`).
@@ -88,9 +88,9 @@ transitive base dependencies.
 ## Self-sovereign registration
 
 `registration.register_agent(...)` runs the full on-chain
-[primitive-deploy sequence](agent-primitives.md) — fund → mint ITK →
+[primitive-deploy sequence](agent-primitives) — fund → mint ITK →
 deploy `SovereignAgent` + `StateAnchor` → grant anchor role via `execute` →
-`registerPrimitives` → POST to the [oracle](integrity-oracle.md) for independent
+`registerPrimitives` → POST to the [oracle](integrity-oracle) for independent
 on-chain re-verification. Proven against a live anvil chain running the real
 `Deploy.s.sol` (`tests/test_registration.py`, `skip_oracle_registration=True`,
 on-chain steps only).
@@ -137,10 +137,10 @@ via Docker against the same real anvil chain).
 `telemetry/mlflow_tracing.py` configures MLflow GenAI tracing (`@mlflow.trace`,
 `openai`/`langchain` autolog) to export **through** OpenTelemetry, so one OTLP
 collector sees both the SDK's own spans and MLflow's auto-captured GenAI spans.
-`telemetry/derive.py` extracts the four [AIS](ais.md) input signals
+`telemetry/derive.py` extracts the four [AIS](ais) input signals
 (real Shannon entropy, grounding, log-scaled token "sacrifice", compliance) from
 those spans; the oracle owns the final formula. See
-[local metrology](local-metrology.md) for the exact derivations.
+[local metrology](local-metrology) for the exact derivations.
 `client.py` batches and POSTs to the oracle.
 
 The SDK currently emits signed telemetry schema v2. The Oracle accepts through v3,
@@ -192,7 +192,7 @@ the handler even ran.** Fixed: `otel_spans` is now one flat, tagged array;
 `IntegrityClient` accepts an optional `keypair=`/`bcc_nonce_store=` at
 construction and, when present, signs the canonical envelope for real
 (matching `integrity-oracle`'s `crypto::canonical_json_bytes` — which
-itself needed a matching fix, see [integrity-oracle](integrity-oracle.md),
+itself needed a matching fix, see [integrity-oracle](integrity-oracle),
 for non-ASCII content to verify correctly). Without a keypair, flush still
 sends a (now honestly-rejected, not silently-malformed) empty signature.
 
@@ -214,7 +214,7 @@ before this — both now do (`tests/unit/test_openai_integrity.py`,
 parameter defaults to `True`. Callers may disable it only for controlled local
 fixtures. The lower-level SDK façade applies its own `PrivacyPolicy` before
 envelope hashing and persistence.
-Full writeup: [Telemetry Ingestion Pipeline](telemetry-ingestion.md).
+Full writeup: [Telemetry Ingestion Pipeline](telemetry-ingestion).
 
 ## PHI/PII redaction
 
@@ -230,7 +230,7 @@ persistence.
 general-purpose tracing API — `telemetry/tracing.py`'s `trace_run`/
 `traceable`/`client.traceable(...)` — captured a wrapped function's raw
 arguments and return value with **no redaction at all**, contradicting
-[Observability & PHI Safety](observability-vtl.md)'s prior claim
+[Observability & PHI Safety](observability-vtl)'s prior claim
 that redaction was "wired into both instrumentation paths" (that page only
 ever covered the two *integrations* above, not this lower-level, more
 general API). Any consumer decorating their own LLM-calling function with
@@ -238,26 +238,26 @@ general API). Any consumer decorating their own LLM-calling function with
 content toward the oracle. Fixed: a new `_redact_value` helper recursively
 applies `redact_text` to every string leaf in `TraceRun.set_outputs`'s
 value and `_capture_inputs`'s captured arguments, however deeply nested in
-dicts/lists. See [Observability & PHI Safety](observability-vtl.md)
+dicts/lists. See [Observability & PHI Safety](observability-vtl)
 for the still-open half (oracle-side defense in depth, LLM-as-judge — both
 `[PLANNED]`).
 
 ## Markets
 
 `markets.py` — `enter_prediction`, `enter_binary_option`, `allocate_capital`:
-builds a real [BCC commitment](bcc.md), routes through
-[bcc_middleware](bcc_middleware.md), calls the relevant
-[Integrity Market](integrity-market.md) contract via
+builds a real [BCC commitment](bcc), routes through
+[bcc_middleware](bcc_middleware), calls the relevant
+[Integrity Market](integrity-market) contract via
 execute-routing. `registration.py`'s `_VERTICALS` extended with
 `prediction_market`/`trading`/`capital_allocation` compliance verticals.
 
 ## Also
 
-- `bcc.py` — signed [BCC commitment](bcc.md) construction, including
+- `bcc.py` — signed [BCC commitment](bcc) construction, including
   chain/deployment binding and an optional canonical `invocation_id`.
 - `posttool_report.py` — emits append-only post-tool effect reports correlated by
   `invocation_id`; it does not mutate the original intent or prove the external effect.
-- `prover.py` — real `nargo`/`bb` [ZK proof](zkp.md) generation,
+- `prover.py` — real `nargo`/`bb` [ZK proof](zkp) generation,
   including exact anchored-BCC-leaf binding. `chain.set_zk_identity_commitment`
   routes the registry's one-time identity pin through `SovereignAgent.execute`.
 - `security/attestation.py` — real AWS Nitro attestation *verification* (gen
@@ -267,10 +267,10 @@ The package has unit and real-anvil integration coverage, plus opt-in Oracle E2E
 tests (`ORACLE_E2E=1`) for real registration POST paths. Counts are intentionally
 not frozen here because they drift; current results belong in test artifacts/logs.
 
-Related: [Telemetry Ingestion Pipeline](telemetry-ingestion.md),
-[agent primitives](agent-primitives.md),
-[BCC](bcc.md), [AIS](ais.md),
-[integrity-cli](integrity-cli.md), [AIS API — Versioned Wire Spec](ais-api-spec.md).
+Related: [Telemetry Ingestion Pipeline](telemetry-ingestion),
+[agent primitives](agent-primitives),
+[BCC](bcc), [AIS](ais),
+[integrity-cli](integrity-cli), [AIS API — Versioned Wire Spec](ais-api-spec).
 
 ## MCP server (`mcp_server.py`, added 2026-07-29)
 
@@ -459,8 +459,8 @@ When `vault.session(platform=...)` begins, the SDK invokes `verify_preflight()`.
 ## `evidence_anchor.py`, added 2026-10-05 (B4)
 
 Connector-only module anchoring `core.receipt_queue.ReceiptQueue` checkpoints to the
-dedicated protocol evidence `StateAnchor` (see [contracts](contracts.md)'s
-`DeployProtocolEvidenceAnchor.s.sol` and [bcc_middleware](bcc_middleware.md)'s matching
+dedicated protocol evidence `StateAnchor` (see [contracts](contracts)'s
+`DeployProtocolEvidenceAnchor.s.sol` and [bcc_middleware](bcc_middleware)'s matching
 change). Unlike `chain.py`'s per-agent `anchor_vault_root`/`anchor_genesis_root`, this
 anchors with a direct signed EOA call — this contract's admin is the protocol
 operator's own key, not a `SovereignAgent`, so there is no `execute()` routing to do.
@@ -475,7 +475,7 @@ fixture — not a mock.
 ## `hook_runner.py`: harness PreToolUse gate client (B3; Shield gate added 2026-10-06, B2)
 
 Connector module run out-of-process as `python -m integrity_sdk.hook_runner` from a harness's
-hook configuration (installed by [integrity-cli](integrity-cli.md)'s `hooks install`). It never
+hook configuration (installed by [integrity-cli](integrity-cli)'s `hooks install`). It never
 runs inside `core`, and importing it loads no connector library (`requests` stays lazy).
 
 `--gate bcc` signs a BCC commitment and POSTs it to `bcc_middleware`. **`--gate shield`** asks

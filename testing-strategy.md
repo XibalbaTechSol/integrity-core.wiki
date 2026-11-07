@@ -16,7 +16,7 @@ source_files:
 ---
 
 The full package, browser, and hosted Continuous Integration (CI) boundaries
-live in [`docs/TESTING.md`](TESTING.md). This page is the canonical wiki
+live in [`docs/TESTING.md`](TESTING). This page is the canonical wiki
 summary.
 
 ## Table of contents
@@ -48,7 +48,7 @@ flowchart TB
    in Chromium. `playwright.config.ts` starts only the frontend. Chain, Oracle,
    middleware, databases, and optional Cortex memory Application Programming
    Interface (API) must be started separately as documented in
-   [`docs/TESTING.md`](TESTING.md).
+   [`docs/TESTING.md`](TESTING).
 3. **Hosted CI** (`.github/workflows/ci.yml`) runs package jobs on pushes and
    pull requests to `main`. It excludes Playwright, opt-in full-stack Oracle
    coverage, and live Base Sepolia demo activity. Unlike local `make test`, hosted

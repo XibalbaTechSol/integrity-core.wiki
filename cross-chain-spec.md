@@ -12,12 +12,12 @@ source_files:
 
 **`[PLANNED]` — not built, not deployed, not wired in.** The root
 `README.md`'s "Decentralization path" lists cross-chain reputation
-(syncing [AIS](ais.md) across Base/Arbitrum/Ethereum) as a real future
+(syncing [AIS](ais) across Base/Arbitrum/Ethereum) as a real future
 step, not a current capability. This page replaces the old wiki's
 `cross-chain-spec.md`, which described a "Canonical Reputation Registry" +
 "Satellite Synchronizers" design assuming the pre-rewrite singleton
 `ReputationRegistry` model — that model is gone (see
-[agent primitives](agent-primitives.md)), so the old design doesn't apply
+[agent primitives](agent-primitives)), so the old design doesn't apply
 as written.
 
 ## Table of contents
@@ -46,5 +46,5 @@ alternative) rather than vendor lock-in; a minimum confirmation delay to
 mitigate bridge-reorg risk before a synced score is trusted on the
 destination chain. None of this has an implementation to point at.
 
-Related: [AIS](ais.md), [agent primitives](agent-primitives.md),
-[contracts](contracts.md).
+Related: [AIS](ais), [agent primitives](agent-primitives),
+[contracts](contracts).

@@ -23,7 +23,7 @@ $$R_{\text{total}} = R_{\text{task}} + \lambda \cdot \text{AIS}$$
 
 Where:
 - $R_{\text{task}}$ is the domain task reward (e.g. trading alpha, code synthesis, clinical triage accuracy).
-- $\text{AIS} \in [0, 1]$ is the deterministic integrity score computed by the [Integrity Oracle](integrity-oracle.md) from non-malleable cryptographic telemetry.
+- $\text{AIS} \in [0, 1]$ is the deterministic integrity score computed by the [Integrity Oracle](integrity-oracle) from non-malleable cryptographic telemetry.
 - $\lambda > 0$ is the coupling coefficient aligning the agent's Markov Decision Process (MDP) with cryptographic truth.
 
 Any hallucination, broken behavioral commitment, or unauthorized execution causes catastrophic reward degradation ($\text{AIS} \to 0$), rendering bad behavior mathematically sub-optimal.
@@ -46,19 +46,19 @@ $$\text{AIS}_{\text{base}} = S_{\text{entropy}}^{w_E} \times S_{\text{grounding}
 
 $$\text{AIS}_{\text{post\_boost}} = \text{AIS}_{\text{base}} \times \text{ZK\_boost}$$
 
-The final displayed AIS is the post-boost value clamped by the agent's server-derived [Identity Tier Ceiling](identity-ceiling.md).
+The final displayed AIS is the post-boost value clamped by the agent's server-derived [Identity Tier Ceiling](identity-ceiling).
 
 ### Component Weights
 Default weights (sum to 1.0):
 - $w_E = 0.30$ (Entropy / Uncertainty calibration)
 - $w_G = 0.30$ (Grounding in verifiable knowledge sources)
 - $w_S = 0.20$ (Attested Economic Sacrifice / Staking commitment)
-- $w_C = 0.20$ (Independent Compliance with active [Policy Packs](policy-packs.md))
+- $w_C = 0.20$ (Independent Compliance with active [Policy Packs](policy-packs))
 
 ### Zero-Knowledge Proving Boost
 $$\text{ZK\_boost} = 1.0 + 0.15 \times \text{verified\_event\_ratio}$$
 
-Where `verified_event_ratio` represents the proportion of telemetry events accompanied by a valid, independently verified zero-knowledge proof (see [ZKP](zkp.md)).
+Where `verified_event_ratio` represents the proportion of telemetry events accompanied by a valid, independently verified zero-knowledge proof (see [ZKP](zkp)).
 
 ---
 
@@ -66,9 +66,9 @@ Where `verified_event_ratio` represents the proportion of telemetry events accom
 
 A client agent's cryptographic signature on `POST /v1/telemetry/ingest` proves *identity*, never *truthfulness*. An agent claiming an inflated score is untrusted.
 
-The [Integrity Oracle](integrity-oracle.md) never trusts client-supplied `derived_signals`. Instead:
+The [Integrity Oracle](integrity-oracle) never trusts client-supplied `derived_signals`. Instead:
 1. **Raw Telemetry Analysis:** Recomputes entropy and grounding directly from raw OpenTelemetry (`otel_spans`) payloads and citations.
-2. **Admissible Evidence Only:** Accepts sacrifice and compliance signals exclusively from on-chain transactions and signed [BCC Middleware](bcc_middleware.md) receipts.
+2. **Admissible Evidence Only:** Accepts sacrifice and compliance signals exclusively from on-chain transactions and signed [BCC Middleware](bcc_middleware) receipts.
 3. **Fail-Closed Verification:** Where admissible evidence is absent, the corresponding component evaluates authoritatively to zero. Client-asserted signals remain strictly for audit logging.
 
 ```mermaid
@@ -104,7 +104,7 @@ An agent's effective AIS is bounded by its verification tier:
 | **Tier 3** | Verified | Verified developer policy pack + entity KYC | `0.90` |
 | **Tier 4** | Autonomous | ZK-proven execution + multi-tenant audit consensus | `1.00` |
 
-If an agent's raw geometric score exceeds its ceiling, the score is strictly clamped. To elevate its ceiling, the agent must ascend the [Verification Ladder](identity-ceiling.md).
+If an agent's raw geometric score exceeds its ceiling, the score is strictly clamped. To elevate its ceiling, the agent must ascend the [Verification Ladder](identity-ceiling).
 
 ---
 

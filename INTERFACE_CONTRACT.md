@@ -199,7 +199,7 @@ Real Ed25519 only (via the `cryptography` library) — no HMAC pseudo-signature 
 
 ### 4.2 BCC Commitment (the "Behavioral Commitment Chain" intent-lock object)
 
-Per-action correlation follows [`spec/invocation-id-v1.md`](../spec/invocation-id-v1.md).
+Per-action correlation follows [`spec/invocation-id-v1.md`](https://github.com/XibalbaTechSol/integrity-core/blob/main/spec/invocation-id-v1.md).
 `invocation_id` is a canonical UUID identifying one attempted action. It is signed when present
 and is distinct from the content-addressed `intended_state_hash`; new protected tool calls MUST
 carry it. Legacy commitments without it remain readable but cannot support an unambiguous
@@ -330,7 +330,7 @@ vs. `payload.oracle_recomputed_signals`) — it does not feed the formula. The
 token-derived `sacrifice_proxy` and self-reported `compliance_proxy` are audit-only;
 without validator/TEE or independent gate evidence respectively, both authoritative
 axes are zero. See
-[`docs/wiki/concepts/ais.md`](ais.md) for the full data-flow diagram and
+[`docs/wiki/concepts/ais.md`](ais) for the full data-flow diagram and
 `PRODUCTION_GAPS.md` §1a for what's still open (ZK-boost is a period-wide, not per-event,
 binding). The oracle-to-chain score push is implemented by `bcc_middleware` §7a.
 
@@ -457,9 +457,9 @@ SDK is still responsible for not emitting it in the first place.
 > breaks. Duplication also makes `[A,B,C]` and `[A,B,C,C]` produce the identical
 > root, which contradicts `StateAnchor.sol`'s own NatSpec claim that the root is
 > "a true function of the *set* of leaves."
-> Recorded as E9 in [`docs/design/e2e-audit-2026-07-31.md`](design/e2e-audit-2026-07-31.md);
+> Recorded as E9 in [`docs/design/e2e-audit-2026-07-31.md`](https://github.com/XibalbaTechSol/integrity-core/blob/main/docs/design/e2e-audit-2026-07-31.md);
 > proposed amendment + migration in
-> [`docs/design/merkle-standardization.md`](design/merkle-standardization.md).
+> [`docs/design/merkle-standardization.md`](https://github.com/XibalbaTechSol/integrity-core/blob/main/docs/design/merkle-standardization.md).
 > **Do not add a fourth implementation until this is resolved.**
 
 ### 4.4a Genesis memory root (spec v0.3 §4.1/§7.2) — cross-package constant
@@ -493,7 +493,7 @@ source change.
 
 ### 4.4b Memory DAG node schema (spec §7.4 lineage) — `[VERIFIED 2026-08-05]`
 
-Design: [`docs/design/memory-dag.md`](design/memory-dag.md). Implementation:
+Design: [`docs/design/memory-dag.md`](https://github.com/XibalbaTechSol/integrity-core/blob/main/docs/design/memory-dag.md). Implementation:
 `integrity_sdk/memory_dag.py`. Written 2026-07-31 with no shell available and left
 unexecuted; run and confirmed 2026-08-05 — `tests/test_memory_dag.py` passes
 21/21, including the cross-runtime provenance acceptance test (step 7 of the
@@ -1566,8 +1566,8 @@ states this as a real, visible gap rather than fabricating live pool data.
 
 ## 15. Financial action, session integrity & Xibalba Shield wire-format additions (2026-08-01)
 
-Normative source: [`integrity-protocol-v0.4.md`](archive/2026-08/integrity-protocol-v0.4.md) §21–§22
-and [`spec/xibalba-shield-v1.md`](../spec/xibalba-shield-v1.md). Everything in this section is
+Normative source: [`integrity-protocol-v0.4.md`](https://github.com/XibalbaTechSol/integrity-core/blob/main/docs/archive/2026-08/integrity-protocol-v0.4.md) §21–§22
+and [`spec/xibalba-shield-v1.md`](https://github.com/XibalbaTechSol/integrity-core/blob/main/spec/xibalba-shield-v1.md). Everything in this section is
 `[PLANNED]` — no package implements any of it yet. Recorded here because these are exactly the
 kind of cross-package schema facts this document exists to pin *before* two packages drift into
 incompatible guesses about a shared shape, per this file's own purpose.
@@ -1616,7 +1616,7 @@ and §22 for the risk model this field summarizes.
 ### 15.4 Xibalba Shield event schemas — where they live
 
 `ProcessActivity` / `FileActivity` / `NetworkFlow` / `AgentEvent` / `PolicyDecision` are defined
-in full in [`spec/xibalba-shield-v1.md`](../spec/xibalba-shield-v1.md) §5 — **not duplicated
+in full in [`spec/xibalba-shield-v1.md`](https://github.com/XibalbaTechSol/integrity-core/blob/main/spec/xibalba-shield-v1.md) §5 — **not duplicated
 here**, to avoid the exact two-copies-drift failure mode this document exists to prevent. A
 `PolicyDecision` becomes a BCC commitment via the §15.1 `intent_type`s above; the mapping is
 Shield spec §4.5, not a new oracle endpoint. `integrity-oracle` requires **no route changes** to
@@ -1713,7 +1713,7 @@ bullet), and shared BCC↔Shield conformance vectors over a common compiled pack
 ## 16. Whitepaper v3.2 amendment interface status (updated 2026-09-08)
 
 Normative status: `docs/SPEC.md` is authoritative. The former
-[`integrity-protocol-v0.5-proposed.md`](archive/2026-08/integrity-protocol-v0.5-proposed.md)
+[`integrity-protocol-v0.5-proposed.md`](https://github.com/XibalbaTechSol/integrity-core/blob/main/docs/archive/2026-08/integrity-protocol-v0.5-proposed.md)
 is archived review history, not an active interface version. No package may emit a v0.5
 profile identifier or claim v3.2 conformance merely because a related mechanism exists.
 

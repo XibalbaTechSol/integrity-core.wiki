@@ -17,7 +17,7 @@ source_files:
 
 # ComplianceGate & Healthcare Vertical Integration
 
-While the Integrity Protocol core is strictly domain-agnostic, **Integrity Health** serves as the canonical production reference vertical, demonstrating how highly regulated enterprise compliance frameworks (such as HIPAA Title II Security and Privacy Rules) are implemented on top of the protocol using [Policy Packs](policy-packs.md).
+While the Integrity Protocol core is strictly domain-agnostic, **Integrity Health** serves as the canonical production reference vertical, demonstrating how highly regulated enterprise compliance frameworks (such as HIPAA Title II Security and Privacy Rules) are implemented on top of the protocol using [Policy Packs](policy-packs).
 
 `ComplianceGate.sol` is the per-agent smart contract primitive (an EIP-1167 clone) connecting an agent's on-chain identity to the healthcare compliance vertical.
 
@@ -62,7 +62,7 @@ The Integrity Protocol substrate provides deterministic identity, behavioral com
 
 ## How ComplianceGate Operates
 
-Each agent's `ComplianceGate` contract declares its regulated vertical (`None` | `Healthcare`) and exposes an authoritative view method called by the [Integrity Oracle](integrity-oracle.md) and [Integrity Console](https://integrity-console-test.onrender.com):
+Each agent's `ComplianceGate` contract declares its regulated vertical (`None` | `Healthcare`) and exposes an authoritative view method called by the [Integrity Oracle](integrity-oracle) and [Integrity Console](https://integrity-console-test.onrender.com):
 
 ```solidity
 function isHealthcareCompliant(address coveredEntity) external view returns (bool);
@@ -80,7 +80,7 @@ Self-declared client telemetry flags (such as `integrity.compliance.*`) are stor
 ## The Integrity Health On-Chain Stack
 
 - **`CoveredEntityRegistry.sol`**: Administrative registry of HIPAA-covered entities and authorized business associates.
-- **`SmartBAAFactory.sol` / `SmartBAA.sol`**: On-chain Business Associate Agreement escrow per (covered entity, agent) pair. The agent stakes collateral, slashable to the covered entity upon arbitrated breach (see [Smart BAA](smart-baa.md)).
+- **`SmartBAAFactory.sol` / `SmartBAA.sol`**: On-chain Business Associate Agreement escrow per (covered entity, agent) pair. The agent stakes collateral, slashable to the covered entity upon arbitrated breach (see [Smart BAA](smart-baa)).
 - **`EHRGate.sol`**: Electronic Health Record query gate verifying on-chain authorization before patient data access tokens are minted.
 
 ---
@@ -88,7 +88,7 @@ Self-declared client telemetry flags (such as `integrity.compliance.*`) are stor
 ## Fail-Closed Verification Invariant
 
 When an agent tool call attempts to access Protected Health Information (PHI):
-1. The agent signs a [BCC commitment](bcc.md) containing the target `covered_entity_address`.
+1. The agent signs a [BCC commitment](bcc) containing the target `covered_entity_address`.
 2. The middleware evaluates `packs/hipaa`, which flags `requires_baa: true`.
 3. If `ComplianceGate.isHealthcareCompliant(coveredEntity)` returns `false` (or if RPC calls timeout), the request is rejected immediately with `403 BAA_REQUIRED_OR_INVALID`.
 

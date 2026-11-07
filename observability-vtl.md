@@ -78,7 +78,7 @@ fixtures; the client collection policy remains an independent backstop. When
 redaction is enabled, `openai_integrity.py` calls
 `redact_text(...)` on prompt text, completion text (both streaming and
 non-streaming), and streamed chunks *before* any span attribute is set or
-[local-metrology](local-metrology.md) signals are derived from it;
+[local-metrology](local-metrology) signals are derived from it;
 `langchain_callback.py` redacts `text_output` and `reasoning_content` the
 same way. **Any Integrity Health / healthcare-vertical agent MUST pass
 `redact_phi=True` explicitly** — neither wrapper can infer an agent's
@@ -86,7 +86,7 @@ same way. **Any Integrity Health / healthcare-vertical agent MUST pass
 healthcare deployment; leaving it at the default logs a `logger.warning`
 naming the agent, but nothing currently *enforces* the flag being set
 correctly (a real, accepted residual risk — see `PRODUCTION_GAPS.md` §3,
-and [Telemetry Ingestion Pipeline](telemetry-ingestion.md) §2 for the full
+and [Telemetry Ingestion Pipeline](telemetry-ingestion) §2 for the full
 writeup). `telemetry/tracing.py`'s `trace_run`/`traceable` API is
 **unaffected by this flag** — it still redacts every string leaf
 unconditionally, always. Tested in `integrity-sdk/tests/unit/test_redactor.py`
@@ -133,7 +133,7 @@ Still **`[PLANNED]`**: the actual judge implementation. There is no
 prompt/rubric anywhere in this repo — "Xibalba Solutions defines" the
 rubric and it isn't specified yet. This pass built the storage +
 ingestion plumbing only, exactly the scope asked for; not wired into the
-[AIS](ais.md) formula in `scoring-core` (that would be its own weights/
+[AIS](ais) formula in `scoring-core` (that would be its own weights/
 formula decision requiring explicit sign-off).
 
 ```mermaid
@@ -182,7 +182,7 @@ layers).
 Mode 1 (transparent): full trace storage for non-regulated verticals,
 prioritizing developer debugging visibility. Mode 2 (Sovereign ZK-mode, for
 Integrity Health/healthcare and any PHI-adjacent vertical): raw content never leaves
-local hardware at all — only a hash and a [ZK proof](zkp.md) of correct
+local hardware at all — only a hash and a [ZK proof](zkp) of correct
 measurement leave the agent's process. Not built as a toggle; tracked in
 the root `README.md`'s "Vision & long-term roadmap" section.
 
@@ -198,11 +198,11 @@ today.** Only the `Redactor` and the (not-yet-built) judge-evaluation
 ingestion path are real/planned per the current design; treat the rest of
 that old page as unbuilt product ideation, not documentation.
 
-Related: [Telemetry Ingestion Pipeline](telemetry-ingestion.md) (the full
+Related: [Telemetry Ingestion Pipeline](telemetry-ingestion) (the full
 end-to-end collection→batching→signing→oracle-pipeline writeup this page's
-`redact_phi` section is one slice of), [local metrology](local-metrology.md),
-[AIS](ais.md), [ComplianceGate](compliance-gate.md),
-[integrity-sdk](integrity-sdk.md),
-[AIS API — Versioned Wire Spec](ais-api-spec.md) (the telemetry-envelope
+`redact_phi` section is one slice of), [local metrology](local-metrology),
+[AIS](ais), [ComplianceGate](compliance-gate),
+[integrity-sdk](integrity-sdk),
+[AIS API — Versioned Wire Spec](ais-api-spec) (the telemetry-envelope
 signing fix that made this pipeline actually reach the oracle for the
-first time is documented there and on [integrity-oracle](integrity-oracle.md)).
+first time is documented there and on [integrity-oracle](integrity-oracle)).

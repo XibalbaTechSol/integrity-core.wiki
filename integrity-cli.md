@@ -30,7 +30,7 @@ source_files:
 ## Overview
 
 Developer CLI (Python/Typer) — the human-driven counterpart to
-[integrity-sdk](integrity-sdk.md), carrying its own copy of the identity/wallet/
+[integrity-sdk](integrity-sdk), carrying its own copy of the identity/wallet/
 chain logic (no sibling-import) but kept wire-compatible byte-for-byte.
 
 `integrity agent register` runs the **real self-sovereign on-chain sequence** —
@@ -38,11 +38,11 @@ fund the agent's own EVM wallet → mint testnet $ITK → deploy `SovereignAgent
 `StateAnchor` → grant anchor role via `execute` →
 `AgentPrimitivesFactory.registerPrimitives` → POST to the oracle. It is a
 multi-transaction, multi-second command, not a single HTTP POST. See
-[agent primitives](agent-primitives.md).
+[agent primitives](agent-primitives).
 
-Other commands: `identity keygen/show` (Ed25519 [DID](did.md), full
+Other commands: `identity keygen/show` (Ed25519 [DID](did), full
 `sha256(pubkey)` fingerprint), `agent show/ais` (oracle lookups), and
-`agent intercept --covered-entity` (build a signed [BCC commitment](bcc.md)
+`agent intercept --covered-entity` (build a signed [BCC commitment](bcc)
 and POST it to the policy gate; exit 1 on a policy rejection, so it's scriptable).
 
 **`vault` command group, added 2026-07-30** (`sync`), bridging the CLI with the
@@ -52,7 +52,7 @@ Allows local tools to directly parse session facts (e.g. from `transcript.jsonl`
 anchor it on-chain to the agent's `StateAnchor` contract.
 
 **`xns` command group, added 2026-07-11** (`register`/`resolve`/`primary-handle`/
-`set-primary`/`release`), covering the new [XibalbaNameService](contracts.md)
+`set-primary`/`release`), covering the new [XibalbaNameService](contracts)
 contract. All three writes route through `SovereignAgent.execute` — calling
 XNS directly with the controller EOA as signer makes `msg.sender` the wrong
 address (`XibalbaAgentRegistry.isRegisteredAgent` only recognizes the
@@ -69,7 +69,7 @@ scoped to optional alias listing rather than an agent's primary identity —
 see the two new subcommands below for the actual primary path.
 
 **`xns available`/`xns claim`, added 2026-09-26**, cover the new Oracle-local
-`xns_handles` directory (see [integrity-oracle](integrity-oracle.md)'s "XNS
+`xns_handles` directory (see [integrity-oracle](integrity-oracle)'s "XNS
 handle directory" section) — no chain write, no gas, no wallet required.
 `agent_register` also gained a mandatory `--handle` option (auto-derived from
 `--alias` when omitted), validated client-side by
@@ -93,7 +93,7 @@ call `integrity_sdk.registration.register_agent`, per this page's "carrying
 its own copy" note above) — it used to send `{"agent_id": agent_did, "alias",
 "description", "did_document": doc, "primitives": registration.to_dict()}`,
 the exact same schema drift `integrity-sdk/integrity_sdk/registration.py` had
-until 2026-07-09 (see [integrity-sdk](integrity-sdk.md)'s fix note and
+until 2026-07-09 (see [integrity-sdk](integrity-sdk)'s fix note and
 `docs/INTERFACE_CONTRACT.md` §6.3's documented real schema): missing the
 required `did` field (sent as `agent_id` instead) and never sending
 `eth_address_hex`/`ed25519_pubkey_hex`, so `integrity agent register` without
@@ -157,6 +157,6 @@ per-agent anchor -- now relies on `verifyLeaf`'s own `isAnchoredRoot` check, the
 guarantee, so it works correctly against B4's shared evidence anchor too.
 `tests/test_verify_decision_trace.py` (5/5).
 
-Related: [integrity-sdk](integrity-sdk.md),
-[agent primitives](agent-primitives.md),
-[BCC](bcc.md), [DID](did.md).
+Related: [integrity-sdk](integrity-sdk),
+[agent primitives](agent-primitives),
+[BCC](bcc), [DID](did).

@@ -37,7 +37,7 @@ This page is the cross-repository implementation status, architectural milestone
 
 | Repository | Scope & Authority | Upstream / Downstream Relationship |
 |---|---|---|
-| **`integrity-core`** | **Deterministic Physics & Control Layer:** Solidity primitive suite, on-chain DIDs, [Policy Packs](policy-packs.md), [BCC Middleware](bcc_middleware.md), [Integrity Oracle](integrity-oracle.md) (AIS reward engine), Python SDK & CLI. | Authoritative for protocol standards, AIS mathematical derivation, and on-chain state anchors. |
+| **`integrity-core`** | **Deterministic Physics & Control Layer:** Solidity primitive suite, on-chain DIDs, [Policy Packs](policy-packs), [BCC Middleware](bcc_middleware), [Integrity Oracle](integrity-oracle) (AIS reward engine), Python SDK & CLI. | Authoritative for protocol standards, AIS mathematical derivation, and on-chain state anchors. |
 | **`xibalba-cortex`** | **Navigational Engine:** Neuro-symbolic knowledge graph (R-GCN + TKGE/TransE), dynamic logit masking, temporal DAG reification, active inference, multi-domain biomedical/economic connectors. | Upstream provider of structured reasoning and recall paths; anchors session roots to `integrity-core`. |
 | **`xibalba-shield`** | **Response Governance:** Endpoint boundary enforcement, zero-unauthorized states, vendor-neutral EDR (CrowdStrike, Defender) & agent SOAR response authorization. | Submits signed containment and response receipts into `integrity-core` telemetry. |
 | **`integrity-console`** | **Operator Window:** Unified web dashboard and user account API (`integrity-userapi`, `integrity-dashboard`). | Downstream consumer displaying telemetry, graph trajectories, approval queues, and Merkle audit trails. |

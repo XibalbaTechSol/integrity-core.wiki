@@ -69,14 +69,14 @@ under active accusation can't dodge arbitration by unilaterally exiting.
 
 ## The closed loop with BCC/OPA
 
-[BCC middleware](bcc_middleware.md) enforces the same BAA
+[BCC middleware](bcc_middleware) enforces the same BAA
 on-chain *before* an agent even acts, not just after a dispute: a clinical
-[BCC commitment](bcc.md) carries a signed `covered_entity_address`, OPA
+[BCC commitment](bcc) carries a signed `covered_entity_address`, OPA
 flags the intent `requires_baa`, and the middleware calls
 `SmartBAAFactory.isBAAActive(coveredEntity, agent)` — failing closed if it
-can't positively confirm. [ComplianceGate](compliance-gate.md)'s
+can't positively confirm. [ComplianceGate](compliance-gate)'s
 `isHealthcareCompliant` performs the equivalent read for the read-optimized
-compliance summary surface; [EHRGate](compliance-gate.md) performs its own
+compliance summary surface; [EHRGate](compliance-gate) performs its own
 independent live check at actual PHI-access time. All three consult the
 same underlying `SmartBAAFactory.isBAAActive`.
 
@@ -111,7 +111,7 @@ silently dropped, per the schema's `[PLANNED]` rule:
   an OPA-linked `baaId`, a "Compliance Officer Command Center" UI, or a
   `slashAndRevoke()` combined function. `arbitrate(true)` is the real
   slashing path; there is no dashboard UI for BAA proposal/review built yet
-  (see [integrity-dashboard](integrity-dashboard.md)'s "What's built").
+  (see [integrity-dashboard](integrity-dashboard)'s "What's built").
 
-Related: [ComplianceGate](compliance-gate.md), [BCC](bcc.md),
-[contracts](contracts.md).
+Related: [ComplianceGate](compliance-gate), [BCC](bcc),
+[contracts](contracts).

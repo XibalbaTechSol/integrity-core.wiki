@@ -16,7 +16,7 @@ source_files:
 ---
 
 The externally-supported, versioned read-side wire protocol for
-[integrity-oracle](integrity-oracle.md)'s HTTP API — distinct
+[integrity-oracle](integrity-oracle)'s HTTP API — distinct
 from `docs/INTERFACE_CONTRACT.md`, which stays an internal package-
 coordination document. This is the surface a third party can integrate
 against without reading the monorepo.
@@ -31,7 +31,7 @@ against without reading the monorepo.
 
 The project's own founder-level decision (2026-07-10/11 session): "standard"
 for Integrity Protocol means the **wire protocol** specifically — the AIS
-scoring API (read-side) and the [BCC](bcc.md) intent schema (write-side) —
+scoring API (read-side) and the [BCC](bcc) intent schema (write-side) —
 not a canonical on-chain registry play, and not primarily about redeployable
 Solidity interfaces. `spec/README.md` documents the full versioning policy
 (additive-only within a major version, semver on shape/semantics not
@@ -69,10 +69,10 @@ where "generated, not hand-authored" has a narrow, documented exception.
   returned). Now persisted (`migrations/0003_agent_did_document.sql`) and
   returned.
 - `verification_tier` shipped marked RESERVED, then updated same-day when
-  [the verification-tier gate](identity-ceiling.md) went from 0%- to
-  partially-enforced — see that page and [bcc_middleware](bcc_middleware.md).
+  [the verification-tier gate](identity-ceiling) went from 0%- to
+  partially-enforced — see that page and [bcc_middleware](bcc_middleware).
 - `A2ACapitalPool` has no read endpoint yet — deferred as additive future
   surface, not a v1 blocker.
 
-Related: [AIS](ais.md), [BCC](bcc.md), [Identity Ceiling & Verification
-Ladder](identity-ceiling.md), [integrity-oracle](integrity-oracle.md).
+Related: [AIS](ais), [BCC](bcc), [Identity Ceiling & Verification
+Ladder](identity-ceiling), [integrity-oracle](integrity-oracle).

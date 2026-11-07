@@ -42,10 +42,10 @@ Policy Packs are the primary extension point of the Integrity Protocol AI Agent 
 
 In traditional agent frameworks, safety policies are often implemented as system prompts or external middleware filters that probabilistic models learn to circumvent. Within the Integrity Protocol:
 
-1. **Deterministic Enforcement:** All tool calls and privileged actions must pass through the [Behavioral Commitment Chain (BCC)](bcc.md) before execution.
+1. **Deterministic Enforcement:** All tool calls and privileged actions must pass through the [Behavioral Commitment Chain (BCC)](bcc) before execution.
 2. **Signed Policy Code:** What gets enforced is mathematically bound to what the developer or enterprise compliance officer signed. Modification of even a single byte invalidates the pack.
 3. **Sub-Millisecond Evaluation:** Policy evaluations are executed either via a dedicated local Open Policy Agent (OPA) instance or through in-process WebAssembly (WASM) policy modules.
-4. **Verifiable Receipts:** Every decision produces a canonical signed receipt (`integrity.receipt/1`) that feeds directly into the agent's [Autonomous Integrity Score (AIS)](ais.md).
+4. **Verifiable Receipts:** Every decision produces a canonical signed receipt (`integrity.receipt/1`) that feeds directly into the agent's [Autonomous Integrity Score (AIS)](ais).
 
 ```mermaid
 flowchart TD

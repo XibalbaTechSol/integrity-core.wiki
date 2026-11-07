@@ -34,7 +34,7 @@ reclaimable once a proposal is terminal.
 Vote weight is **locked ITK**, not checkpoint-counted balance. This is the
 correct model for this token, for two concrete reasons:
 
-- `$ITK` ([IntegrityToken](contracts.md)) is a plain ERC20 with no
+- `$ITK` ([IntegrityToken](contracts)) is a plain ERC20 with no
   `ERC20Votes`/`getPastVotes` surface — there are no historical checkpoints to
   weight a vote against.
 - It deliberately removed fee-on-transfer, so `transferFrom(voter, contract,
@@ -76,7 +76,7 @@ arbitrary calls. Here it is hand-rolled but bound tightly:
 ## Read surface (designed for the oracle)
 
 `proposalCount()` + `getProposal(id)` + `state(id)` view getters let the
-[oracle](integrity-oracle.md) enumerate with a simple 1-based index
+[oracle](integrity-oracle) enumerate with a simple 1-based index
 loop (`ChainClient::read_proposals`) — deliberately not log-scanning. Exposed as
 `GET /v1/governance/proposals`; the dashboard's `GovernancePanel`/`GuardianPilot`
 render live proposals + FOR/AGAINST tallies from it.
@@ -99,6 +99,6 @@ execute — all wallet-signed txs) is deliberately not in the UI yet (done via C
 noted inline in `GovernancePanel` and in `PRODUCTION_GAPS.md` — an explicit deferral,
 not a silent gap.
 
-Related: [contracts](contracts.md),
-[integrity-oracle](integrity-oracle.md),
-[Interface Contract](INTERFACE_CONTRACT.md).
+Related: [contracts](contracts),
+[integrity-oracle](integrity-oracle),
+[Interface Contract](INTERFACE_CONTRACT).

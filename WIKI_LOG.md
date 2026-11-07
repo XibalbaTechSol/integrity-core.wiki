@@ -950,7 +950,7 @@
   "0x"+keypair.public_bytes().hex(), "eth_address_hex": evm_account.address}`.
   `verification_tier` deliberately left unsent (server defaults to `0` via
   `#[serde(default)]`) — no verification-ladder semantics exist yet
-  ([Identity Ceiling & Verification Ladder](identity-ceiling.md) is
+  ([Identity Ceiling & Verification Ladder](identity-ceiling) is
   still `[PLANNED]`), so sending a fabricated nonzero value would be
   dishonest.
 - **Verified for real, twice**: (1) the exact repro call above, re-run after
@@ -2057,7 +2057,7 @@
   (optional) have been real, signed, load-bearing fields in
   `bcc_middleware/app/schemas.py`/`app/canonical.py` since an earlier
   reconciliation cycle (already correctly reflected in
-  [`concepts/bcc.md`](bcc.md) and `entities/bcc_middleware.md`'s
+  [`concepts/bcc.md`](bcc) and `entities/bcc_middleware.md`'s
   "Reconciled previous cycle" section) — but the actual cross-package
   contract doc, the one other packages are supposed to build against, never
   caught up. Added both fields to the example plus prose explaining their
@@ -2076,7 +2076,7 @@
   reputation-sync/slashing loop (`app/reputation.py` + `app/scoring_loop.py`,
   new untracked files this cycle, already reconciled into
   `docs/INTERFACE_CONTRACT.md` §7a and briefly noted in
-  [`concepts/ais.md`](ais.md) by earlier work) was never added to
+  [`concepts/ais.md`](ais) by earlier work) was never added to
   the actual owning page, `entities/bcc_middleware.md`, or to
   `WIKI_INDEX.md`'s summary line for it — the entity page's pipeline
   description, "Reconciled this cycle" list, and `source_files` all predated
@@ -2152,7 +2152,7 @@
     count (`pytest --collect-only -q`: **57**). Fixed both mentions and
     `WIKI_INDEX.md`'s matching line (previously said "56").
   - `entities/integrity-zkp.md`'s "Related" line still read
-    "[ZKP concept](zkp.md) *(not yet written — see queries)*"
+    "[ZKP concept](zkp) *(not yet written — see queries)*"
     — `concepts/zkp.md` has existed since 2026-07-07 and is one of the
     most substantial pages in the wiki; this dangling note just never got
     cleaned up when that page landed. Fixed to a normal link.
@@ -2305,7 +2305,7 @@ had been captured.
   re-verified via live screenshots. Not yet reflected in
   `entities/integrity-dashboard.md` — follow-up.
 - **This entry's actual proximate cause**: creation of
-  [Telemetry Ingestion Pipeline](telemetry-ingestion.md), the
+  [Telemetry Ingestion Pipeline](telemetry-ingestion), the
   first page to document the full SDK-collection→batching→signing→oracle-
   pipeline→AIS flow end to end (previously split, undocumented in the
   connective parts, across `local-metrology.md`/`ais.md`/

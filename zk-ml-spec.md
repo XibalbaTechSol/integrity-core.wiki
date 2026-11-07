@@ -23,9 +23,9 @@ Neither exists in this repo.
 
 ## Not the same thing as today's ZK layer
 
-Easy to conflate with the real, built [ZKP pipeline](zkp.md) — they prove
+Easy to conflate with the real, built [ZKP pipeline](zkp) — they prove
 different things. Today's circuit
-([integrity-zkp](integrity-zkp.md), real Noir/Barretenberg,
+([integrity-zkp](integrity-zkp), real Noir/Barretenberg,
 proven end-to-end) proves *possession of a secret behind a published
 identity/intent commitment* — it says nothing about which model produced a
 given output. Model-inference verification would need to prove
@@ -39,9 +39,9 @@ point, with private `weights`/`input` and public `model_hash`/`output`.
 Circuit complexity for real model inference (even a small MLP) is far
 beyond the identity/intent-binding circuit's constraint count; the old
 design explicitly proposed restricting it to "Institutional Tier"
-(see [identity-ceiling](identity-ceiling.md), itself unbuilt) tasks only,
+(see [identity-ceiling](identity-ceiling), itself unbuilt) tasks only,
 given the cost. No `ZKModelRegistry.sol`, no inference circuit, and no SDK
 proof-generation hook for this exist anywhere in `contracts/` or
 `integrity-zkp/` today — nothing here should be read as in progress.
 
-Related: [ZKP pipeline](zkp.md), [integrity-zkp](integrity-zkp.md).
+Related: [ZKP pipeline](zkp), [integrity-zkp](integrity-zkp).

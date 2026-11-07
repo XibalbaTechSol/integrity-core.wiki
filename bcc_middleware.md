@@ -32,11 +32,11 @@ source_files:
 ---
 
 The pre-execution policy enforcement gateway (FastAPI + OPA / WASM). An autonomous agent signs a
-[BCC commitment](bcc.md) to what it is about to execute and POSTs it to
+[BCC commitment](bcc) to what it is about to execute and POSTs it to
 `POST /v1/bcc/intercept`; this service evaluates the intent against active developer
-[Policy Packs](policy-packs.md) in sub-millisecond latency, producing signed decision receipts.
+[Policy Packs](policy-packs) in sub-millisecond latency, producing signed decision receipts.
 It also runs a second, independent responsibility: a periodic background loop
-that pushes each agent's oracle-computed [AIS](ais.md) on-chain to Base L2 and
+that pushes each agent's oracle-computed [AIS](ais) on-chain to Base L2 and
 raises slashing disputes when behavioral commitments are broken.
 
 ## Table of contents
@@ -62,9 +62,9 @@ raises slashing disputes when behavioral commitments are broken.
 
 Schema validation → circuit breaker → **signature verification** → nonce-replay
 check → freshness window → **OPA policy** (now including a
-[verification-tier gate](identity-ceiling.md)) → **on-chain BAA
+[verification-tier gate](identity-ceiling)) → **on-chain BAA
 check** (if OPA flags `requires_baa`) → admit to
-[Merkle batch](merkle-batching.md) + best-effort anchor.
+[Merkle batch](merkle-batching) + best-effort anchor.
 
 **Fail-closed vs. best-effort** is the one property to get right: OPA and BAA are
 *authorization* decisions and fail closed (any inability to positively confirm =
@@ -146,7 +146,7 @@ public-safe and signed, not imply access to private chain-of-thought.
   `REPUTATION_SIGNER_PRIVATE_KEY` fallback, a deliberate tradeoff on today's
   single-operator testnet deployment where oracle-signer/disputer/anchor-signer
   are already the same key (see `PRODUCTION_GAPS.md` §1 and
-  [Interface Contract §7a](INTERFACE_CONTRACT.md#7a-reputation-sync--slashing-signer-bcc_middlewareappreputationpy-scoring_looppy)).
+  [Interface Contract §7a](INTERFACE_CONTRACT#7a-reputation-sync--slashing-signer-bcc_middlewareappreputationpy-scoring_looppy)).
   Automated dispute-raising is safe to run unattended because raising only
   *locks* stake — a separate arbiter role and challenge window (see
   `Slasher.sol`'s NatSpec) is required to actually resolve/burn anything.
@@ -175,7 +175,7 @@ sequenceDiagram
   cycle's signature-scheme/BAA reconciliation (below) — but
   `docs/INTERFACE_CONTRACT.md`'s own §4.2 JSON example never caught up and
   still showed the original 6-field shape. Fixed in the same pass as this
-  entry; see [BCC](bcc.md), which already had the correct shape.
+  entry; see [BCC](bcc), which already had the correct shape.
 - **Two stale artifacts found and fixed while verifying the above:**
   `.env.example`'s `BAA_CONTRACT_NAME=SmartBAA` (must be `SmartBAAFactory` —
   the per-pair `SmartBAA` escrow instances don't implement `isBAAActive`;
@@ -191,7 +191,7 @@ sequenceDiagram
   `GET /v1/agent/{id}`, fails closed to tier 0 on any lookup failure — see that
   function's docstring for why this differs from `agent_id_to_address`'s
   hard-fail) now feeds `bcc.rego`'s new `min_tier_by_intent_type` rule. This
-  closes the gap [identity-ceiling.md](identity-ceiling.md) used to
+  closes the gap [identity-ceiling.md](identity-ceiling) used to
   describe as "0% enforced" — it's now enforced for the clinical intent-type
   set, as defense-in-depth on top of (not a replacement for) the existing
   allowlist. See that page for why thresholds are capped at 1 until Tier 2/3
@@ -264,7 +264,7 @@ two follow-on gaps, both fixed in the same pass:
 **145 pytest passed, 4 skipped + 48 OPA tests passed** (verified 2026-09-05).
 Real coverage: a fail-closed test points at a dead
 OPA port; `test_baa_health_integration.py` deploys the real
-[Integrity Health contracts](compliance-gate.md) on a local anvil and exercises
+[Integrity Health contracts](compliance-gate) on a local anvil and exercises
 the real two-arg BAA call; `test_reputation.py`/`test_scoring_loop.py` cover the
 reputation-sync loop above, including real `updateScore`/`raiseDispute`
 transactions against `MockReputationRegistry.sol`/`MockSlasher.sol` fixtures.
@@ -279,7 +279,7 @@ is no longer true — `agent_id_to_address` now resolves the real
 agent_id)` (an oracle lookup), matching what `EHRGate.checkAccess`/
 `ComplianceGate` actually treat as `msg.sender`. Not independently re-verified
 end-to-end against a live current-schema oracle this session (see
-[integrity-dashboard](integrity-dashboard.md)'s demo section: no such oracle instance was
+[integrity-dashboard](integrity-dashboard)'s demo section: no such oracle instance was
 running), but the placeholder code path itself is confirmed gone from source.
 
 ## Evidence anchoring now targets a dedicated contract, not each agent's memory StateAnchor (B4, 2026-10-05)
@@ -293,18 +293,18 @@ agent's sub-root to one configured address,
 (default name `ProtocolEvidenceAnchor`, resolved from the deployments file's
 `singletons` section like any other singleton) — no oracle call needed for the anchor
 target anymore. See `contracts/script/DeployProtocolEvidenceAnchor.s.sol` in
-[contracts](contracts.md) for the deploy side; `isAnchoredRoot` on a shared contract
+[contracts](contracts) for the deploy side; `isAnchoredRoot` on a shared contract
 still makes every individual root independently verifiable via `verifyLeaf`, even
 though `latestRoot` itself no longer means anything agent-specific on this contract.
 Re-verified against a real local anvil: `tests/test_anchor_per_agent.py` (3/3) and
 `tests/test_chain_baa_anchor.py`'s full real-chain intercept flow (12/12).
 Base Sepolia anchoring is not yet established: the deployment manifest has no
 `ProtocolEvidenceAnchor` address. The owner-approved incremental broadcast is pending
-a rotated testnet-only signer; see [contracts](contracts.md) for the preflight evidence.
+a rotated testnet-only signer; see [contracts](contracts) for the preflight evidence.
 
-Related: [BCC](bcc.md),
-[ComplianceGate](compliance-gate.md),
-[Merkle batching](merkle-batching.md).
+Related: [BCC](bcc),
+[ComplianceGate](compliance-gate),
+[Merkle batching](merkle-batching).
 
 ## Migration onto the shared signed pack: stage 1 (B2, 2026-10-07)
 

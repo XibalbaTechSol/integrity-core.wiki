@@ -27,14 +27,14 @@ source_files:
 ---
 
 This page is the end-to-end reference for how an agent's behavior becomes a
-stored, scored `telemetry_events` row in the [Integrity Oracle](integrity-oracle.md)
+stored, scored `telemetry_events` row in the [Integrity Oracle](integrity-oracle)
 (hosted in production on Render at [`https://integrity-oracle.onrender.com`](https://integrity-oracle.onrender.com))
 — from the SDK call that captures one inference, through batching, signing,
-the oracle's ordered request pipeline, to the [AIS](ais.md) formula reading
+the oracle's ordered request pipeline, to the [AIS](ais) formula reading
 the result. It ties together three pages that each own one deep-dive slice:
-[Local Metrology](local-metrology.md) (the exact formulas),
-[AIS](ais.md) (the scoring formula + the oracle's server-side re-derivation trust model),
-and [Observability & PHI Safety](observability-vtl.md) (the `Redactor` categories).
+[Local Metrology](local-metrology) (the exact formulas),
+[AIS](ais) (the scoring formula + the oracle's server-side re-derivation trust model),
+and [Observability & PHI Safety](observability-vtl) (the `Redactor` categories).
 
 **There are two completely separate telemetry paths in this repo — do not
 conflate them:**
@@ -77,11 +77,11 @@ Every surface below ultimately calls `IntegrityClient.log_telemetry(metadata, *,
 | `integrations/langchain_callback.py` (`IntegrityLangChainCallback`) | `on_llm_start`/`on_chat_model_start`/`on_llm_end`/`on_llm_error` callback hooks. `text_output`, `reasoning_content` (`additional_kwargs.reasoning_content`), `token_usage`, `model_name`, `system_fingerprint` (when the underlying provider surfaces it in `llm_output`), `llm_class` (the serialized LangChain class path), `tool_calls` (names only), `conversation_length`, `error`/`error_taxonomy` | `redact_phi` constructor param, see §2 |
 | `telemetry/tracing.py`'s `trace_run`/`traceable`/`client.traceable(...)` | The SDK's own general-purpose, recommended tracing API — wraps an arbitrary function, captures its arguments and return value as a `TraceRun`. Rides the same flush pipeline as `trace_run`-tagged entries (see §5). Redacts every string leaf recursively (`_redact_value`), regardless of nesting depth in dicts/lists — this is unconditional here, not gated by a `redact_phi` flag the way the two named integrations are | Always on |
 | `client.record_metric(name, value, tags=None)` / `define_metric(...)` | Open-ended named-metric escape hatch (`telemetry/metrics.py`'s `MetricsRegistry`) for anything beyond the four fixed AIS signals — e.g. `IntentInvocation.record_outcome`'s plan-adherence score. Drained into the same flush's `otel_spans` array, tagged `"kind": "custom_metrics"` | N/A (numeric only) |
-| `client.invoke_intent(...)` | Pre-execution BCC commitment capture — opens a span *before* the caller's actual execution code runs, records a `trace_run`-shaped entry. A completely separate concern from telemetry scoring (it's the [BCC](bcc.md) pre-execution gate), but its trace entry rides this same flush pipeline | Via `trace_run`'s unconditional redaction above |
+| `client.invoke_intent(...)` | Pre-execution BCC commitment capture — opens a span *before* the caller's actual execution code runs, records a `trace_run`-shaped entry. A completely separate concern from telemetry scoring (it's the [BCC](bcc) pre-execution gate), but its trace entry rides this same flush pipeline | Via `trace_run`'s unconditional redaction above |
 
 ## 2. Redaction gate (`redact_phi`) — real behavior change, 2026-07-15
 
-`security/redactor.py`'s `redact_text()` performs targeted (not blanket) masking of `PRIVATE_KEY`/`API_KEY`/`SSN`/`CREDIT_CARD`/`EMAIL`/`PHONE`/`MRN` patterns — see [Observability & PHI Safety](observability-vtl.md) for the regex categories and the full design rationale.
+`security/redactor.py`'s `redact_text()` performs targeted (not blanket) masking of `PRIVATE_KEY`/`API_KEY`/`SSN`/`CREDIT_CARD`/`EMAIL`/`PHONE`/`MRN` patterns — see [Observability & PHI Safety](observability-vtl) for the regex categories and the full design rationale.
 
 **Both `IntegrityOpenAI` and `IntegrityLangChainCallback` accept a `redact_phi: bool` constructor param that defaults to `True`.** Callers may pass `False` only for controlled local fixtures; the client collection policy remains an independent backstop. The current safety posture is:
 
@@ -92,7 +92,7 @@ Every surface below ultimately calls `IntegrityClient.log_telemetry(metadata, *,
 
 ## 3. Signal derivation
 
-`telemetry/derive.py`'s `derive_ais_signals(batch, ...)` computes the four AIS input signals (entropy, grounding, sacrifice, compliance, all normalized `[0.0, 1.0]`, 1.0 = best) from the batch about to be flushed. Full formulas: [Local Metrology](local-metrology.md). One fact worth repeating here because it changes how to read §7 below: **the oracle does not trust this computation** — it independently re-derives entropy/grounding/sacrifice/self-reported-compliance server-side from the same raw content (`backend/src/derive.rs`), and only the oracle's numbers become the actual scoring inputs. `derived_signals` (this section's output) still rides in the signed envelope and is stored, but purely as an audit-trail comparison — see [AIS](ais.md) for the full trust-model writeup and the real e2e test proving an inflated client claim gets overridden.
+`telemetry/derive.py`'s `derive_ais_signals(batch, ...)` computes the four AIS input signals (entropy, grounding, sacrifice, compliance, all normalized `[0.0, 1.0]`, 1.0 = best) from the batch about to be flushed. Full formulas: [Local Metrology](local-metrology). One fact worth repeating here because it changes how to read §7 below: **the oracle does not trust this computation** — it independently re-derives entropy/grounding/sacrifice/self-reported-compliance server-side from the same raw content (`backend/src/derive.rs`), and only the oracle's numbers become the actual scoring inputs. `derived_signals` (this section's output) still rides in the signed envelope and is stored, but purely as an audit-trail comparison — see [AIS](ais) for the full trust-model writeup and the real e2e test proving an inflated client claim gets overridden.
 
 ## 4. Client-side batching (`batcher.py`)
 
@@ -172,11 +172,11 @@ unauthenticated OTLP spans remain a separate evidence tier and never feed AIS.
    `backend/src/derive.rs`). Runs right after signature verification (so
    an unauthenticated request never triggers it) and before the ZK check.
    Independently recomputes entropy/grounding/sacrifice from `otel_spans`'
-   raw content — full detail and trust-model rationale in [AIS](ais.md).
+   raw content — full detail and trust-model rationale in [AIS](ais).
    Compliance is derived separately (step 7) since it needs live chain
    access this pure function doesn't have.
 6. **ZK proof check.** If `zk_proof` is present, verified against the real
-   Barretenberg verifier (see [ZKP](zkp.md)). If absent, `zk_verified =
+   Barretenberg verifier (see [ZKP](zkp)). If absent, `zk_verified =
    false` — not an error.
 7. **Compliance derivation** (`oracle_compliance`). Mirrors
    `derive.py::derive_compliance`'s "on-chain wins" logic, but runs
@@ -185,10 +185,10 @@ unauthenticated OTLP spans remain a separate evidence tier and never feed AIS.
    whenever the agent's primitives aren't cached. For a confirmed Healthcare
    gate, a missing, malformed, unbound, or unreadable covered entity fails the
    compliance score closed to zero; non-healthcare agents retain self-reporting.
-   [ComplianceGate](compliance-gate.md) remains the real, fail-closed
+   [ComplianceGate](compliance-gate) remains the real, fail-closed
    PHI-access enforcement point.
 8. **Merkle leaf hash.** `keccak256` over `telemetry_leaf_data(agent_id,
-   nonce, payload_hash)` (see [Merkle Batching](merkle-batching.md)).
+   nonce, payload_hash)` (see [Merkle Batching](merkle-batching)).
    Stored on the row. **Actual on-chain anchoring happens separately** —
    out-of-band, per-agent, in `bcc_middleware/app/anchor.py` — not by the
    oracle writing a root back onto this row.
@@ -200,7 +200,7 @@ unauthenticated OTLP spans remain a separate evidence tier and never feed AIS.
    - `nonce <= last_nonce` → `409` before any insert.
    - Otherwise, insert into `telemetry_events` using the **oracle's own
      recomputed** values: `performance_variance` (`1.0 - recompute.entropy`
-     — polarity-corrected, see [AIS](ais.md) for why), `hgi_raw` (=
+     — polarity-corrected, see [AIS](ais) for why), `hgi_raw` (=
      recomputed grounding), `gpu_hours_verified` (= recomputed sacrifice,
      an hours-equivalent proxy — see `derive.rs`'s doc comment), `flagged`
      (from the oracle-computed compliance, not the client's claim). The
@@ -210,7 +210,7 @@ unauthenticated OTLP spans remain a separate evidence tier and never feed AIS.
     it's persisted into `judge_evaluations`, linked to the new event.
     Storage/ingestion plumbing only — no judge/rubric implementation
     exists in this repo yet (`[PLANNED]`, see
-    [Observability & PHI Safety](observability-vtl.md)). Deliberately
+    [Observability & PHI Safety](observability-vtl)). Deliberately
     **not** part of the signed envelope, so adding it never requires
     re-signing.
 11. **Live push.** If `state.telemetry_tx` has subscribers, a
@@ -224,7 +224,7 @@ Response (`TelemetryIngestResponse`): `event_id`, `leaf_hash`, `zk_verified`, `f
 
 ## 8. AIS computation
 
-`GET /v1/agent/{id}/ais` aggregates every `telemetry_events` row for the agent over a trailing **30-day** window (`AIS_REPORTING_PERIOD_DAYS`, default 30) — `AVG(performance_variance)`, `AVG(hgi_raw)`, `SUM(gpu_hours_verified)`, `AVG(flagged::0/1)` as the penalty ratio, and `AVG(zk_verified::0/1)` as verified-event coverage — then applies `scoring-core`'s formula. Full formula, weights, and the component-score curve shapes: [AIS](ais.md).
+`GET /v1/agent/{id}/ais` aggregates every `telemetry_events` row for the agent over a trailing **30-day** window (`AIS_REPORTING_PERIOD_DAYS`, default 30) — `AVG(performance_variance)`, `AVG(hgi_raw)`, `SUM(gpu_hours_verified)`, `AVG(flagged::0/1)` as the penalty ratio, and `AVG(zk_verified::0/1)` as verified-event coverage — then applies `scoring-core`'s formula. Full formula, weights, and the component-score curve shapes: [AIS](ais).
 
 ## 9. Read-side API surface
 
@@ -247,7 +247,7 @@ GET  /v1/agent/{id}/stream                      SSE: same, filtered to one agent
 - **No runtime enforcement of `redact_phi=True` for healthcare agents** (§2) — a real, accepted residual risk from the 2026-07-15 default change, tracked in `PRODUCTION_GAPS.md` §3.
 - **ZK on-chain scoring remains period-wide** — public inputs now bind the proof
   to the exact anchored event, but the registry still applies one verified
-  event's boost to its whole base score for a reporting period (see [AIS](ais.md)).
+  event's boost to its whole base score for a reporting period (see [AIS](ais)).
 - **`gpu_hours_verified` is a token-usage proxy, not independently verified compute** — despite the field name, no such measurement exists in this protocol yet (`scoring-core`'s own field doc is explicit about this).
 - **OTLP path is unauthenticated by design** (§0) — real spans, but no signature envelope; never treat `GET /v1/agent/{id}/otel/volume` data as tamper-evident the way `telemetry_events` is.
 
@@ -272,7 +272,7 @@ flowchart TD
     I -.->|never| F
 ```
 
-Related: [Local Metrology](local-metrology.md), [AIS](ais.md),
-[Observability & PHI Safety](observability-vtl.md), [Behavioral Commitment Chain](bcc.md),
-[Merkle Batching & Anchoring Convention](merkle-batching.md),
-[integrity-sdk](integrity-sdk.md), [integrity-oracle](integrity-oracle.md).
+Related: [Local Metrology](local-metrology), [AIS](ais),
+[Observability & PHI Safety](observability-vtl), [Behavioral Commitment Chain](bcc),
+[Merkle Batching & Anchoring Convention](merkle-batching),
+[integrity-sdk](integrity-sdk), [integrity-oracle](integrity-oracle).

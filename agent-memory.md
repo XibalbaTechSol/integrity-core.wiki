@@ -18,7 +18,7 @@ source_files:
 
 The agent controls a durable state vault whose commitments are Merkle-anchored on its own `StateAnchor` contract. In multi-agent and active-inference deployments, these state roots represent structured knowledge graph checkpoints maintained by [Xibalba Cortex](https://cortex-managed-pilot.onrender.com).
 
-> **Primitive #1 of four.** See [The Four Foundational Primitives](foundational-primitives.md)
+> **Primitive #1 of four.** See [The Four Foundational Primitives](foundational-primitives)
 > for how memory relates to ownership, authority and reputation.
 
 ## Table of contents
@@ -34,16 +34,16 @@ The agent controls a durable state vault whose commitments are Merkle-anchored o
 
 The spec's first foundational primitive (§4.1) is **Persistent Memory**, on the
 principle of *continuity of the economic agent*. It is realized through the
-**existing** [`StateAnchor`](contracts.md) — primitive #2 of the
+**existing** [`StateAnchor`](contracts) — primitive #2 of the
 seven — not through a new per-agent contract. The
-[PrimitiveSet stays 7 addresses](agent-primitives.md); no factory, registry, or
+[PrimitiveSet stays 7 addresses](agent-primitives); no factory, registry, or
 `resolveDID` change is implied.
 
 The reasoning is the credit-score analogy the whole protocol derives from
 (§2): persistent legal identity is what makes a human credit score meaningful,
 and its agent analogue is *cryptographic self-sovereignty **plus** persistent
 memory*. An agent that cannot carry state across sessions is not a continuing
-economic subject, so its [AIS](ais.md) would score a history the agent cannot
+economic subject, so its [AIS](ais) would score a history the agent cannot
 itself produce.
 
 **Normative requirement (§4.1):** the agent MUST control a durable **Trust
@@ -89,7 +89,7 @@ including `xibalba.integrity` (`StateAnchor 0x09DCBBd0…`) — report `latestRo
 then reported `latestRoot == 0`, and the running oracle refused that DID with
 400. That snapshot may now be stale. Such agents stay registered because the gate runs
 only at registration; each still needs one
-controller-signed `anchorRoot` to conform. See [`PRODUCTION_GAPS.md`](../../../PRODUCTION_GAPS.md) §19.
+controller-signed `anchorRoot` to conform. See [`PRODUCTION_GAPS.md`](https://github.com/XibalbaTechSol/integrity-core/blob/main/PRODUCTION_GAPS.md) §19.
 
 ## Copying, lineage, and similarity
 
@@ -118,7 +118,7 @@ continuous, staked behavior*, not novelty — it is not a copyright office.
 AIS keeps its four components and their fixed weights (§8.1) — memory adds no
 fifth term, and `integrity-oracle/scoring-core` remains the sole computer of
 the score. Anchoring cadence carries the same batching tradeoff documented for
-telemetry in [Merkle Batching](merkle-batching.md): per-entry anchoring is
+telemetry in [Merkle Batching](merkle-batching): per-entry anchoring is
 prohibitively expensive, and batching leaves a window in which recent memory is
 uncommitted.
 
@@ -146,7 +146,7 @@ synchronization. The remaining architectural limitation is that the bridge is
 not yet Hermes' shared synchronous Model Context Protocol client; replacing it
 requires a safe provider-facing MCP call boundary in Hermes.
 
-Related: [Agent Primitives](agent-primitives.md) ·
-[BCC](bcc.md) (§4.4 — commitment outcomes SHOULD become vault leaves) ·
-[Telemetry Ingestion](telemetry-ingestion.md) ·
-[Identity Ceiling](identity-ceiling.md)
+Related: [Agent Primitives](agent-primitives) ·
+[BCC](bcc) (§4.4 — commitment outcomes SHOULD become vault leaves) ·
+[Telemetry Ingestion](telemetry-ingestion) ·
+[Identity Ceiling](identity-ceiling)

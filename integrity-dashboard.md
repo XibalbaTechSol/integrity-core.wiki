@@ -11,7 +11,7 @@ source_files:
   - README.md
 ---
 
-The web presentation and operator console for the Integrity Protocol ecosystem (React 18, Vite, TypeScript, TailwindCSS). It visualizes agent identity credentials, real-time [AIS](ais.md) score distributions, [Xibalba Cortex](https://cortex-managed-pilot.onrender.com) graph navigation trajectories, and [Xibalba Shield](https://xibalba-shield.onrender.com) response governance queues.
+The web presentation and operator console for the Integrity Protocol ecosystem (React 18, Vite, TypeScript, TailwindCSS). It visualizes agent identity credentials, real-time [AIS](ais) score distributions, [Xibalba Cortex](https://cortex-managed-pilot.onrender.com) graph navigation trajectories, and [Xibalba Shield](https://xibalba-shield.onrender.com) response governance queues.
 
 **Repository Decoupling Notice (2026):**
 `integrity-dashboard` has been extracted from `integrity-core` into the dedicated [`integrity-console`](https://github.com/XibalbaTechSol/integrity-console) repository to serve as the unified Universal Verifiable Operator Window.
@@ -287,7 +287,7 @@ principal with two exact agent DIDs already assigned through `/me/agents`. The
 test is deliberately skipped when those variables are absent and must not be
 reported as browser-verified in that state. Strict axe blocking and real
 wallet/contract writes remain separate release gates. See the dated
-[dashboard handoff](../../archive/2026-09/INTEGRITY-DASHBOARD-HANDOFF-2026-09-15.md) and the
+[dashboard handoff](https://github.com/XibalbaTechSol/integrity-core/blob/main/docs/archive/2026-09/INTEGRITY-DASHBOARD-HANDOFF-2026-09-15.md) and the
 [integration report](../../integrity-dashboard/docs/INTEGRATION-REPORT.md) for
 commands, evidence paths, and limitations.
 
@@ -322,7 +322,7 @@ background session-capture means even a fresh store won't reliably stay at
 `0` records, so specs should assert real non-fabricated counts, not a
 literal zero.
 
-Related: [integrity-oracle](integrity-oracle.md),
-[integrity-userapi](integrity-userapi.md),
-[AIS API spec](ais-api-spec.md) (the field-shape source of
+Related: [integrity-oracle](integrity-oracle),
+[integrity-userapi](integrity-userapi),
+[AIS API spec](ais-api-spec) (the field-shape source of
 truth `oracle.ts` is checked against).

@@ -19,7 +19,7 @@ source_files:
 
 The **Behavioral Commitment Chain (BCC)** is the pre-execution cryptographic intent-locking protocol of the Integrity Protocol AI Agent Control Layer.
 
-Before an autonomous agent executes a tool call, mutates state, or initiates network egress, it signs a deterministic cryptographic commitment to its intended action and dispatches it to [BCC Middleware](bcc_middleware.md) for pre-execution evaluation against active [Policy Packs](policy-packs.md).
+Before an autonomous agent executes a tool call, mutates state, or initiates network egress, it signs a deterministic cryptographic commitment to its intended action and dispatches it to [BCC Middleware](bcc_middleware) for pre-execution evaluation against active [Policy Packs](policy-packs).
 
 ```mermaid
 sequenceDiagram
@@ -62,7 +62,7 @@ sequenceDiagram
 
 All protected tool dispatches carry a canonical UUID v4 `invocation_id` adhering to `spec/invocation-id-v1.md`.
 
-Unlike a content-addressed `intended_state_hash`, the `invocation_id` remains strictly unique even when identical tool parameters repeat across cycles. The SDK signs the `invocation_id`, the middleware logs it on decision receipts, and the [Integrity Oracle](integrity-oracle.md) correlates it across intent, authorization, execution, and telemetry effects.
+Unlike a content-addressed `intended_state_hash`, the `invocation_id` remains strictly unique even when identical tool parameters repeat across cycles. The SDK signs the `invocation_id`, the middleware logs it on decision receipts, and the [Integrity Oracle](integrity-oracle) correlates it across intent, authorization, execution, and telemetry effects.
 
 ---
 
@@ -98,11 +98,11 @@ The commitment schema is load-bearing across all ecosystem runtimes:
 
 ## Evaluation against Developer Policy Packs
 
-Once the commitment's cryptographic authenticity is established, the middleware evaluates the intent against active [Policy Packs](policy-packs.md):
+Once the commitment's cryptographic authenticity is established, the middleware evaluates the intent against active [Policy Packs](policy-packs):
 
 - **Event Matching:** Intent maps to declared event classes (`agent.tool_call`, `network.egress`, `data.mutation`).
 - **High-Performance Engines:** The evaluation runs against the developer's signed `policy.rego` either through a local OPA daemon or an in-process WASM engine in sub-millisecond execution time.
-- **Vertical Gating:** If a policy requires healthcare governance (`requires_baa: true`), the middleware executes an on-chain verification against [ComplianceGate](compliance-gate.md) and [SmartBAA](smart-baa.md).
+- **Vertical Gating:** If a policy requires healthcare governance (`requires_baa: true`), the middleware executes an on-chain verification against [ComplianceGate](compliance-gate) and [SmartBAA](smart-baa).
 
 ---
 

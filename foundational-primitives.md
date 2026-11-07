@@ -21,10 +21,10 @@ The Integrity Protocol defines **Four Foundational Primitives** as the mathemati
 
 | # | Primitive | Foundational Question | Architectural Realization |
 |---|---|---|---|
-| 1 | **Persistent Memory** | *Is this the same agent across time?* | Merkle-anchored state lineage on [`StateAnchor.sol`](agent-memory.md) |
-| 2 | **Agent-Owned Contracts** | *Can it act, and can it bear economic loss?* | Self-sovereign contract ownership via [`SovereignAgent.sol`](agent-primitives.md) |
-| 3 | **Authority** | *May it act, and on whose behalf?* | Cryptographically delegated credentials via [`AgentAuthorityResolver.sol`](did.md) |
-| 4 | **Reputation** | *How has it actually acted in the past?* | Deterministic [AIS](ais.md) settled on [`ReputationRegistry.sol`](contracts.md) |
+| 1 | **Persistent Memory** | *Is this the same agent across time?* | Merkle-anchored state lineage on [`StateAnchor.sol`](agent-memory) |
+| 2 | **Agent-Owned Contracts** | *Can it act, and can it bear economic loss?* | Self-sovereign contract ownership via [`SovereignAgent.sol`](agent-primitives) |
+| 3 | **Authority** | *May it act, and on whose behalf?* | Cryptographically delegated credentials via [`AgentAuthorityResolver.sol`](did) |
+| 4 | **Reputation** | *How has it actually acted in the past?* | Deterministic [AIS](ais) settled on [`ReputationRegistry.sol`](contracts) |
 
 ```mermaid
 flowchart TD
@@ -54,7 +54,7 @@ flowchart TD
 To avoid architectural confusion when developing on the protocol, distinguish between the three distinct uses of "primitive":
 
 1. **Foundational Primitives (This Page):** The four theoretical requirements for economic agency (Memory, Ownership, Authority, Reputation).
-2. **Agent Primitives ([`agent-primitives.md`](agent-primitives.md)):** The 7 per-agent smart contracts cloned during registration via `AgentPrimitivesFactory.sol`.
+2. **Agent Primitives ([`agent-primitives.md`](agent-primitives)):** The 7 per-agent smart contracts cloned during registration via `AgentPrimitivesFactory.sol`.
 3. **Kernel Invariants (`IntegrityKernel.sol`):** The three mathematical constraints enforced on-chain (value conservation, monotone rights depletion, replay-domain monotonicity).
 
 ---
@@ -73,7 +73,7 @@ An AI agent without persistent state is merely an ephemeral mathematical functio
 Autonomous agents must possess residual control over their own operational assets. If a human operator holds all keys, the agent is a script; if the agent holds no assets, it cannot suffer loss for malicious actions.
 
 - **Sovereign Execution:** The agent is deployed as a `SovereignAgent` contract instance capable of holding funds, staking capital in escrow, and executing on-chain transactions.
-- **Economic Skin-in-the-Game:** Staked capital is subject to automated slashing via `Slasher.sol` if the agent violates commitments evaluated by active [Policy Packs](policy-packs.md).
+- **Economic Skin-in-the-Game:** Staked capital is subject to automated slashing via `Slasher.sol` if the agent violates commitments evaluated by active [Policy Packs](policy-packs).
 
 ---
 
@@ -82,7 +82,7 @@ Autonomous agents must possess residual control over their own operational asset
 An autonomous agent cannot grant itself authority. Permission to act must originate from a verified principal (human, corporate entity, or parent DAO) and must be mathematically bounded.
 
 - **Non-Self-Granted Rights:** Authority is granted via signed delegation credentials resolved by `AgentAuthorityResolver.sol`.
-- **Pre-Execution Gating:** The [Behavioral Commitment Chain (BCC)](bcc.md) verifies that each tool invocation falls strictly within the authorized scope before execution occurs.
+- **Pre-Execution Gating:** The [Behavioral Commitment Chain (BCC)](bcc) verifies that each tool invocation falls strictly within the authorized scope before execution occurs.
 
 ---
 
@@ -90,14 +90,14 @@ An autonomous agent cannot grant itself authority. Permission to act must origin
 
 Reputation is the historical accumulation of verifiable behavior over time. It cannot be bought or fabricated; it must be derived from non-malleable execution telemetry.
 
-- **Autonomous Integrity Score (AIS):** The [Integrity Oracle](integrity-oracle.md) derives the agent's AIS from raw telemetry, verifiable grounding, and independent compliance receipts.
+- **Autonomous Integrity Score (AIS):** The [Integrity Oracle](integrity-oracle) derives the agent's AIS from raw telemetry, verifiable grounding, and independent compliance receipts.
 - **On-Chain Settlement:** Settled on Base L2 in `ReputationRegistry.sol`, this score determines an agent's access to capital, high-value API tools, and multi-agent contract markets.
 
 ---
 
 ## Developer Implication
 
-When developers build on Integrity Protocol using the [Integrity SDK](integrity-sdk.md), these four primitives are automatically initialized and bound during the `register_agent()` flow:
+When developers build on Integrity Protocol using the [Integrity SDK](integrity-sdk), these four primitives are automatically initialized and bound during the `register_agent()` flow:
 1. DID keypair is generated.
 2. Initial memory root is anchored.
 3. Factory clones the agent's smart contracts.

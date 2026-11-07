@@ -29,7 +29,7 @@ source_files:
   - deploy/render/supabase_timescale_shim.sql
 ---
 
-The deterministic physics engine and scoring oracle of the Integrity Protocol AI Agent Control Layer (Rust, Axum, Postgres/Supabase, Redis, `alloy`). It ingests agent telemetry, recomputes the [Agent Integrity Score (AIS)](ais.md) from raw execution evidence, and independently verifies agents' on-chain state on Base L2 — so no downstream system has to trust an agent's self-reported claims.
+The deterministic physics engine and scoring oracle of the Integrity Protocol AI Agent Control Layer (Rust, Axum, Postgres/Supabase, Redis, `alloy`). It ingests agent telemetry, recomputes the [Agent Integrity Score (AIS)](ais) from raw execution evidence, and independently verifies agents' on-chain state on Base L2 — so no downstream system has to trust an agent's self-reported claims.
 
 Hosted in production on Render at [`https://integrity-oracle.onrender.com`](https://integrity-oracle.onrender.com), backed by Supabase PostgreSQL. Per §6.10 of the interface contract, this is the **only** backend that ever reads on-chain state directly.
 
@@ -113,7 +113,7 @@ GET  /healthz
 Full request-pipeline order for `POST /v1/telemetry/ingest` (PHI scan →
 agent lookup → rate limit → signature → server-side re-derivation → ZK →
 compliance → nonce replay → storage):
-[Telemetry Ingestion Pipeline](telemetry-ingestion.md).
+[Telemetry Ingestion Pipeline](telemetry-ingestion).
 
 ### `GET /v1/agent/{id}/telemetry`, `GET /v1/agent/{id}/traces`
 
@@ -122,7 +122,7 @@ Real history queries returning lists of past telemetry events and judge traces r
 
 **The honesty crux:** `POST /v1/agent/register` independently calls
 `XibalbaAgentRegistry.resolveDID` and rejects (`400`) if the client's claimed
-[7 primitives](agent-primitives.md) don't match on-chain state. This
+[7 primitives](agent-primitives) don't match on-chain state. This
 is what makes "the chain is the source of truth" real, not decorative.
 Request body (`RegisterAgentRequest`, `handlers.rs`): `did` (required — not
 `agent_id`), `did_document`, `primitives` (exactly the 7 `PrimitiveSetDto`
@@ -130,7 +130,7 @@ fields), `ed25519_pubkey_hex`/`eth_address_hex` (`Option<String>` each, but
 the handler 400s if *both* are absent), `verification_tier` (`i32`, defaults
 to `0`). Now documented in `docs/INTERFACE_CONTRACT.md` §6.3 — it was silent
 on this schema until 2026-07-09, which is how `integrity-sdk`'s client drifted
-from it undetected (see [integrity-sdk](integrity-sdk.md)'s "Fixed 2026-07-09"
+from it undetected (see [integrity-sdk](integrity-sdk)'s "Fixed 2026-07-09"
 note).
 
 On 2026-07-16, we enhanced `chain.rs` (`resolve_primitives_by_did`) to log the actual RPC contract call error details when `resolveDID` fails instead of silently mapping them to `UnknownDid`. This resolves a major diagnostic visibility gap during stack startup and network resolution.
@@ -253,7 +253,7 @@ target, FOR/AGAINST tallies (decimal-string wei of ITK), the timelock ETA, and t
 derived `state` (`Active`/`Defeated`/`Succeeded`/`Queued`/`Executed`/`Expired`/`Canceled`).
 Returns `MissingSingleton` (**HTTP 400**) until `IntegrityGovernance` is deployed; the
 dashboard's `GovernancePanel`/`GuardianPilot` degrade to their honest "Not Yet Live"
-state on that (never a live-but-empty proposal list). See [Governance](governance.md).
+state on that (never a live-but-empty proposal list). See [Governance](governance).
 
 ### `GET /v1/agent/{id}/wallet`
 
@@ -272,7 +272,7 @@ signed request's raw `otel_spans` content and accepts sacrifice/compliance only
 from independently admissible evidence. Token-derived sacrifice and client
 compliance remain audit-only proxies and fail closed in authoritative AIS when
 their evidence is absent. Only the oracle's own admissible values feed
-`telemetry_events`/[AIS](ais.md) — the client's claim is stored
+`telemetry_events`/[AIS](ais) — the client's claim is stored
 purely as an audit-trail comparison. Two
 polarity/calibration bugs were fixed at this exact call site in the same
 pass: `performance_variance` was receiving the SDK's stability-score
@@ -283,8 +283,8 @@ index, removing a double-log-compression that capped max-sacrifice agents
 around ~100/1000 instead of ~1000. Full pipeline-order writeup (this is
 step 5 of an 11-step ordered handler sequence — PHI scan, agent lookup,
 rate limit, and signature verification all run first):
-[Telemetry Ingestion Pipeline](telemetry-ingestion.md). Formula
-and trust-model detail: [AIS](ais.md).
+[Telemetry Ingestion Pipeline](telemetry-ingestion). Formula
+and trust-model detail: [AIS](ais).
 
 ### Signed telemetry schema v3 (`handlers.rs` + `span_schema.rs`)
 
@@ -386,7 +386,7 @@ endpoints — instead of this client failing to even connect.
 
 ## Anchoring
 
-Telemetry leaves batched into a keccak256 [Merkle tree](merkle-batching.md);
+Telemetry leaves batched into a keccak256 [Merkle tree](merkle-batching);
 because `StateAnchor` is per-agent, the same epoch root is submitted to each
 participating agent's own `StateAnchor` clone — a documented gas tradeoff.
 
@@ -440,7 +440,7 @@ scored, never the client's claim.
 out of scope for this task; the light e2e above proves the real binding/parse/handler
 path without that heavier setup.
 
-Related: [Telemetry Ingestion Pipeline](telemetry-ingestion.md),
-[AIS](ais.md),
-[agent primitives](agent-primitives.md),
-[Interface Contract](INTERFACE_CONTRACT.md).
+Related: [Telemetry Ingestion Pipeline](telemetry-ingestion),
+[AIS](ais),
+[agent primitives](agent-primitives),
+[Interface Contract](INTERFACE_CONTRACT).

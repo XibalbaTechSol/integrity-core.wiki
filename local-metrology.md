@@ -10,12 +10,12 @@ source_files:
   - integrity-sdk/integrity_sdk/integrations/openai_integrity.py
 ---
 
-The [Integrity SDK](integrity-sdk.md) is a **local metrology
+The [Integrity SDK](integrity-sdk) is a **local metrology
 apparatus**: rather than shipping raw reasoning content to
-[integrity-oracle](integrity-oracle.md) for scoring, it computes
-first-pass [AIS](ais.md) input signals client-side, in
+[integrity-oracle](integrity-oracle) for scoring, it computes
+first-pass [AIS](ais) input signals client-side, in
 `telemetry/derive.py`, and forwards only the derived numbers (plus a
-[redacted](observability-vtl.md) copy of the text, when needed for other
+[redacted](observability-vtl) copy of the text, when needed for other
 purposes). This page documents what `derive.py` actually computes today —
 this supersedes the old wiki's speculative "hardware-tethered offline moat"
 and "7 predictive risk indicators v2.1" content, none of which exists in
@@ -87,7 +87,7 @@ flagged `policy_violation`/`flagged` and may compare it with a **live** on-chain
 The Oracle independently decides admissibility: a client flag or chain-read
 failure never becomes verified compliance. Without independent gate or
 attestation evidence, the authoritative compliance axis is zero —
-[EHRGate](compliance-gate.md) remains the real, fail-closed PHI-access
+[EHRGate](compliance-gate) remains the real, fail-closed PHI-access
 enforcement point.
 
 ## Where it's consumed
@@ -106,13 +106,13 @@ an `offline_moat.db` SQLite store with HMAC-row protection, and a v2.1
 "Advanced Composite Risk Scoring" layer (reconnaissance risk, compute
 substitution detection, cognitive fatigue, lateral movement probability,
 etc. — 7 indicators). **None of this exists in `integrity-sdk` today.**
-Identity in this rewrite is a software Ed25519 keypair (see [DID](did.md));
+Identity in this rewrite is a software Ed25519 keypair (see [DID](did));
 hardware-tethered identity is explicitly future roadmap (see
-[identity-ceiling](identity-ceiling.md), `[PLANNED]`). Treat the old
+[identity-ceiling](identity-ceiling), `[PLANNED]`). Treat the old
 figures/formulas for those seven risk indicators as never-built product
 ideation, not documentation of current code.
 
-Related: [Telemetry Ingestion Pipeline](telemetry-ingestion.md) (the full
+Related: [Telemetry Ingestion Pipeline](telemetry-ingestion) (the full
 collection→batching→signing→oracle-pipeline writeup this page's formulas
-feed into), [AIS](ais.md), [observability & VTL](observability-vtl.md),
-[integrity-sdk](integrity-sdk.md).
+feed into), [AIS](ais), [observability & VTL](observability-vtl),
+[integrity-sdk](integrity-sdk).
