@@ -117,6 +117,7 @@ The Integrity Ecosystem aligns autonomous machine behavior across four specializ
 - [Integrity SDK](integrity-sdk) — Python agent library: DIDs, BCC interception, telemetry, and policy pack validation.
 - [Integrity CLI](integrity-cli) — Developer CLI for keys, registration, verification, and vaults.
 - [Contracts](contracts) — Solidity/Foundry primitive suite on Base L2: factory, registries, XNS, and SovereignAgent.
+- [Trust layer](trust-layer) — Integrity Token v2: staking, the latching freeze, unbonding, and the gated execute path.
 - [Integrity Dashboard (Console)](integrity-dashboard) — React/Vite operator window (hosted in `integrity-console`).
 - [Integrity User API (Console)](integrity-userapi) — FastAPI + Postgres account authentication (hosted in `integrity-console`).
 - [Integrity ZKP](integrity-zkp) — Zero-knowledge proving pipeline and circuit definitions.

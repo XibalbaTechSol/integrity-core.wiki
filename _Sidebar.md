@@ -40,6 +40,7 @@
 - [integrity-sdk](integrity-sdk)
 - [integrity-userapi (Console User API)](integrity-userapi)
 - [integrity-zkp](integrity-zkp)
+- [trust-layer](trust-layer)
 
 ### Architecture
 
