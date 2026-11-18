@@ -143,6 +143,7 @@ The Integrity Ecosystem aligns autonomous machine behavior across four specializ
 - [ZK-ML Model-Inference Verification](zk-ml-spec) — `[PLANNED]` Verification of private inference.
 
 ### Concepts — Governance, Markets & Verticals
+- [Xibalba Solutions Enterprise](xibalba-solutions-enterprise) — Parent organization, executive leadership, and commercial pillar coordination.
 - [ComplianceGate & Integrity Health](compliance-gate) — Healthcare compliance vertical pack (`packs/hipaa`).
 - [Smart BAA](smart-baa) — Cryptographic Business Associate Agreement escrow.
 - [Integrity Market](integrity-market) — Verifiable prediction and reputation markets.
@@ -155,6 +156,19 @@ The Integrity Ecosystem aligns autonomous machine behavior across four specializ
 
 ### Queries & Diagnostics
 - [Gas Tracking](gas-tracking) — EVM execution cost analysis.
+
+---
+
+## Corporate & Commercial Operations
+
+- **Parent Organization:** [Xibalba Solutions LLC](https://xibalbasolutions.com)
+- **Executive Contact:** [jacob@xibalbasolutions.com](mailto:jacob@xibalbasolutions.com)
+- **Direct Telephone:** `+1 (262) 864-1589`
+- **Headquarters:** Wisconsin, United States
+- **Commercial Verticals:**
+  - **Integrity Protocol:** On-chain agent control layer, verifiable DIDs, and deterministic AIS feedback.
+  - **Super-Cortex:** Local-first 3D graph memory, Merkle-attested provenance, and agent trajectory planning.
+  - **Xibalba Shield:** Deterministic response governance, boundary gating, and host containment.
 
 ---
 

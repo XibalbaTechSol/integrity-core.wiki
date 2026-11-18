@@ -26,6 +26,7 @@
 - [Testing Strategy](testing-strategy)
 - [The Four Foundational Primitives of the Control Layer](foundational-primitives)
 - [Xibalba Agent Operating Model](xibalba-agent-operating-model)
+- [Xibalba Solutions Enterprise & Commercial Operations](xibalba-solutions-enterprise)
 - [ZK-ML Model-Inference Verification [PLANNED]](zk-ml-spec)
 - [Zero-Knowledge Proving Pipeline](zkp)
 

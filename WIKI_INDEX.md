@@ -3,7 +3,7 @@
 > Canonical machine-readable catalog for `docs/wiki/`. The landing page is
 > `index.md`; this file lists every article page for linting.
 
-Last updated: 2026-11-11 | Total pages: 37
+Last updated: 2026-11-18 | Total pages: 38
 
 ## Concepts
 
@@ -29,6 +29,7 @@ Last updated: 2026-11-11 | Total pages: 37
 - [Test-status tree binding](test-status-tree-binding)
 - [Testing strategy](testing-strategy)
 - [Xibalba Agent Operating Model](xibalba-agent-operating-model)
+- [Xibalba Solutions Enterprise](xibalba-solutions-enterprise)
 - [ZK-ML specification](zk-ml-spec)
 - [ZKP](zkp)
 
