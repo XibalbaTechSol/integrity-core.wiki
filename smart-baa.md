@@ -111,7 +111,7 @@ silently dropped, per the schema's `[PLANNED]` rule:
   an OPA-linked `baaId`, a "Compliance Officer Command Center" UI, or a
   `slashAndRevoke()` combined function. `arbitrate(true)` is the real
   slashing path; there is no dashboard UI for BAA proposal/review built yet
-  (see [integrity-dashboard](integrity-dashboard)'s "What's built").
+  (see [archived integrity-dashboard page](https://github.com/XibalbaTechSol/integrity-core/blob/main/docs/archive/2026-12/wiki/entities/integrity-dashboard.md)'s "What's built" (dashboard now lives in `integrity-console`)).
 
 Related: [ComplianceGate](compliance-gate), [BCC](bcc),
 [contracts](contracts).

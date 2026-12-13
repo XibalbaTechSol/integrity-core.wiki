@@ -3,12 +3,12 @@
 > Canonical machine-readable catalog for `docs/wiki/`. The landing page is
 > `index.md`; this file lists every article page for linting.
 
-Last updated: 2026-11-20 | Total pages: 38
+Last updated: 2026-12-13 | Total pages: 34
 
 ## Concepts
 
 - [A2A negotiation](a2a-negotiation-spec)
-- [Agent memory](agent-memory)
+- [Persistent memory primitive](persistent-memory-primitive)
 - [Agent primitives](agent-primitives)
 - [AIS API](ais-api-spec)
 - [Agent Integrity Score](ais)
@@ -17,13 +17,11 @@ Last updated: 2026-11-20 | Total pages: 38
 - [Cross-chain specification](cross-chain-spec)
 - [Decentralized Identifier](did)
 - [Foundational primitives](foundational-primitives)
-- [Governance](governance)
 - [Identity ceiling](identity-ceiling)
-- [Integrity Market](integrity-market)
 - [Local metrology](local-metrology)
 - [Merkle batching](merkle-batching)
 - [Observability and PHI safety](observability-vtl)
-- [Persistent memory configuration](persistent-memory)
+- [Memory bridge configuration](memory-bridge-configuration)
 - [Smart BAA](smart-baa)
 - [Telemetry ingestion](telemetry-ingestion)
 - [Test-status tree binding](test-status-tree-binding)
@@ -31,18 +29,15 @@ Last updated: 2026-11-20 | Total pages: 38
 - [Xibalba Agent Operating Model](xibalba-agent-operating-model)
 - [Xibalba Solutions Enterprise](xibalba-solutions-enterprise)
 - [ZK-ML specification](zk-ml-spec)
-- [ZKP](zkp)
+- [ZKP — current status](zkp)
 
 ## Entities
 
 - [BCC middleware](bcc_middleware)
 - [Contracts](contracts)
 - [Integrity CLI](integrity-cli)
-- [Integrity dashboard](integrity-dashboard)
 - [Integrity Oracle](integrity-oracle)
 - [Integrity SDK](integrity-sdk)
-- [Integrity user API](integrity-userapi)
-- [Integrity ZKP](integrity-zkp)
 - [Policy Packs](policy-packs)
 - [Trust layer](trust-layer)
 
@@ -54,3 +49,4 @@ Last updated: 2026-11-20 | Total pages: 38
 
 - [Ecosystem dependencies](ecosystem-dependencies)
 - [Repository implementation plans](repository-implementation-plans)
+- [Current Architecture (code-verified)](current-architecture)

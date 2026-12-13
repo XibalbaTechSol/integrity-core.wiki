@@ -22,7 +22,7 @@ The Integrity Protocol defines **Four Foundational Primitives** as the mathemati
 
 | # | Primitive | Foundational Question | Architectural Realization |
 |---|---|---|---|
-| 1 | **Persistent Memory** | *Is this the same agent across time?* | Merkle-anchored state lineage on [`StateAnchor.sol`](agent-memory) & [Super-Cortex](contracts) |
+| 1 | **Persistent Memory** | *Is this the same agent across time?* | Merkle-anchored state lineage on [`StateAnchor.sol`](persistent-memory-primitive) & [Super-Cortex](contracts) |
 | 2 | **Policy-Confined Smart Account** | *Can it act, and can it bear economic loss safely?* | Policy-confined smart accounts via [`SovereignAgent.sol`](agent-primitives) and [`IntegrityHook.sol`](contracts) |
 | 3 | **Authority** | *May it act, and on whose behalf?* | Cryptographically delegated credentials via [`AgentAuthorityResolver.sol`](did) & OPA |
 | 4 | **Reputation** | *How has it actually acted in the past?* | Deterministic [AIS](ais) settled on [`AISRegistry.sol`](trust-layer) |

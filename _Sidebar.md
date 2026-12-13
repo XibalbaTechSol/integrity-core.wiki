@@ -13,13 +13,11 @@
 - [Cross-Chain Reputation Sync [PLANNED]](cross-chain-spec)
 - [Decentralized Identifier (DID) & 3-Tier Identity](did)
 - [Identity Ceiling & Verification Ladder [BUILT]](identity-ceiling)
-- [Integrity Market (Prediction Markets, Binary Options, A2A Capital Allocation)](integrity-market)
 - [Local Metrology (Client-Side AIS Signal Derivation)](local-metrology)
+- [Memory Bridge Configuration](memory-bridge-configuration)
 - [Merkle Batching & Anchoring Convention](merkle-batching)
 - [Observability & PHI Safety Pipeline](observability-vtl)
-- [On-Chain Governance](governance)
-- [Persistent Memory Bridge](persistent-memory)
-- [Persistent Memory, Genesis Root & Lineage](agent-memory)
+- [Persistent Memory, Genesis Root & Lineage](persistent-memory-primitive)
 - [Smart BAA (On-Chain Business Associate Agreement Escrow)](smart-baa)
 - [Telemetry Ingestion Pipeline](telemetry-ingestion)
 - [Test-Status Tree Binding and Vault Evidence](test-status-tree-binding)
@@ -28,7 +26,7 @@
 - [Xibalba Agent Operating Model](xibalba-agent-operating-model)
 - [Xibalba Solutions Enterprise & Commercial Operations](xibalba-solutions-enterprise)
 - [ZK-ML Model-Inference Verification [PLANNED]](zk-ml-spec)
-- [Zero-Knowledge Proving Pipeline](zkp)
+- [Zero-Knowledge Proofs (ZKP) — Current Status](zkp)
 
 ### Entities
 
@@ -36,15 +34,13 @@
 - [bcc_middleware](bcc_middleware)
 - [contracts](contracts)
 - [integrity-cli](integrity-cli)
-- [integrity-dashboard (Integrity Console)](integrity-dashboard)
 - [integrity-oracle](integrity-oracle)
 - [integrity-sdk](integrity-sdk)
-- [integrity-userapi (Console User API)](integrity-userapi)
-- [integrity-zkp](integrity-zkp)
 - [trust-layer](trust-layer)
 
 ### Architecture
 
+- [Current Architecture (code-verified at HEAD)](current-architecture)
 - [Ecosystem Dependencies & Four-Repository Topology](ecosystem-dependencies)
 - [Repository Implementation Plans & Implementation Ledger](repository-implementation-plans)
 

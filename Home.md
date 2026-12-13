@@ -1,7 +1,7 @@
 ---
 title: Integrity Protocol Wiki — The AI Agent Control Layer
 created: 2026-07-07
-updated: 2026-11-07
+updated: 2026-12-13
 type: overview
 tags: [overview, control-layer, architecture, policy-packs, ais]
 confidence: high
@@ -17,7 +17,15 @@ source_files:
 
 Welcome to the compiled knowledge base for **Integrity Protocol** — the deterministic physics engine and verifiable control layer for autonomous AI agents. 
 
-This wiki is the canonical architectural and developer guide for building, governing, and deploying verifiable AI agents. Autonomous agents have become economic principals: they control capital, call APIs, mutate infrastructure, and make mission-critical decisions. Integrity Protocol provides the foundational substrate developers build on top of to guarantee deterministic safety, verifiable execution, and cryptographic alignment.
+This wiki is the canonical architectural and developer guide for building, governing, and deploying verifiable AI agents. Autonomous agents have become economic principals: they control capital, call APIs, mutate infrastructure, and make mission-critical decisions. Integrity Protocol provides the foundational substrate developers build on top of for policy-gated execution, verifiable evidence, and cryptographic alignment.
+
+> **Readiness boundary:** Integrity Core is a strong **testnet prototype, not
+> production-ready** (see [`STATUS.md`](https://github.com/XibalbaTechSol/integrity-core/blob/main/STATUS.md) and
+> [`PRODUCTION_GAPS.md`](https://github.com/XibalbaTechSol/integrity-core/blob/main/PRODUCTION_GAPS.md)). Mainnet deployment, multi-operator
+> trust, SaaS tenancy/billing, and pilot packaging remain open; hosted Render
+> endpoints below are pilot/testnet deployments, not production guarantees.
+> The flagship regulated-industry pilot, **Personal Care Agency OS** (Wisconsin
+> Medicaid personal care), is a private pilot and is not a public repository.
 
 ```mermaid
 flowchart TD
@@ -27,7 +35,7 @@ flowchart TD
 
     subgraph ControlLayer["🦴 Integrity Protocol — AI Agent Control Layer"]
         Packs["📦 Developer Policy Packs<br/>(integrity.pack/1 · Signed Rego/WASM)"]
-        BCC["⚡ BCC Pre-Execution Gate<br/>(/v1/bcc/intercept · Sub-ms fail-closed)"]
+        BCC["⚡ BCC Pre-Execution Gate<br/>(/v1/bcc/intercept · Fail-closed (shadow by default))"]
         DIDs["🆔 On-Chain Sovereign DIDs<br/>(did:integrity · SovereignAgent · EVM Base L2)"]
         Oracle["⚖️ Deterministic Oracle & Physics Engine<br/>(AIS Reward Function: R = R_task + λ·AIS)"]
         Packs --> BCC
@@ -65,7 +73,7 @@ Where:
 - $\text{AIS} \in [0, 1]$ is the deterministic integrity score computed by the protocol oracle from non-malleable cryptographic telemetry.
 - $\lambda > 0$ is the coupling coefficient aligning the agent's Markov Decision Process (MDP) with verifiable truth.
 
-When integrity is the mathematical reward, verifiable compliance is no longer an external tax—it is the optimal policy path. An ungrounded hallucination, broken commitment, or unauthorized action causes immediate reward collapse ($\text{AIS} \to 0$), staking slashing, and revocation of execution rights.
+When integrity is the mathematical reward, verifiable compliance is no longer an external tax—it is the optimal policy path. An ungrounded hallucination, broken commitment, or unauthorized action drives reward collapse ($\text{AIS} \to 0$) and can trigger gating, quarantine, or slashing where those mechanisms are deployed and enabled.
 
 **The path itself is the proof.**
 
@@ -77,7 +85,7 @@ Developers building autonomous agent systems utilize Integrity Protocol as an ex
 
 1. **Self-Sovereign Agent DIDs:** Issue tamper-proof decentralized identifiers ([`did:integrity:...`](did)) tied to Ed25519 keypairs, backed by on-chain identity primitives ([`SovereignAgent`](agent-primitives)).
 2. **Modular Policy Packs:** Author and deploy domain-specific or enterprise [Policy Packs](policy-packs) (`integrity.pack/1`) with signed Rego or WASM rules, event classes, and regulatory control mappings (HIPAA, NIST AI RMF, OWASP).
-3. **Pre-Execution Intent Gating:** Intercept agent tool calls with the [Behavioral Commitment Chain (BCC)](bcc) before execution, evaluating permissions in sub-millisecond latency.
+3. **Pre-Execution Intent Gating:** Intercept agent tool calls with the [Behavioral Commitment Chain (BCC)](bcc) before execution, evaluating permissions before execution.
 4. **Telemetry Ingestion & Memory Anchoring:** Stream OTel telemetry and anchor session roots to Base L2 and Supabase state stores via the [Integrity Oracle](integrity-oracle).
 
 ---
@@ -90,7 +98,7 @@ The Integrity Ecosystem aligns autonomous machine behavior across four specializ
 |---|---|---|---|
 | **`integrity-core`** (This Repo) | **🦴 The Physics Engine & AI Agent Control Layer** | Implements the deterministic AIS reward engine, on-chain DIDs, [Policy Packs](policy-packs), [BCC Middleware](bcc_middleware), and [Integrity Oracle](integrity-oracle). | Oracle: [`https://integrity-oracle.onrender.com`](https://integrity-oracle.onrender.com) |
 | **`super-cortex`** | **🧠 The Navigational Engine** | Neuro-symbolic knowledge graph and active inference engine. Replaces probabilistic token guessing with geometric graph traversal (R-GCN + TKGE/TransE), dynamic logit masking, and biomedical/economic connectors. | Pilot: [`https://cortex-managed-pilot.onrender.com`](https://cortex-managed-pilot.onrender.com) |
-| **`xibalba-shield`** | **🛡️ Cryptographic Topology & Response Governance** | Enforces topological boundary gating, zero-probability unauthorized state spaces, and vendor-neutral response governance across enterprise EDRs (CrowdStrike, Defender) and AI agents (MCP, SOAR). | Console: [`https://xibalba-shield.onrender.com`](https://xibalba-shield.onrender.com) |
+| **`xibalba-shield`** | **🛡️ Cryptographic Topology & Response Governance** | Enforces deny-by-default boundary gating and vendor-neutral response governance across enterprise EDRs (CrowdStrike, Defender) and AI agents (MCP, SOAR). | Console: [`https://xibalba-shield.onrender.com`](https://xibalba-shield.onrender.com) |
 | **`integrity-console`** | **👁️ The Universal Verifiable Operator Window** | Unified presentation and account layer (housing `integrity-dashboard` and `integrity-userapi`). Visualizes agent graph navigation trajectories, multi-agent DID credentials, AIS score distributions, real-time approval queues, and cryptographic Merkle verification. | Operator Window: [`https://integrity-console-test.onrender.com`](https://integrity-console-test.onrender.com) |
 
 ---
@@ -113,20 +121,18 @@ The Integrity Ecosystem aligns autonomous machine behavior across four specializ
 ### Entities — Core Packages & Extension Points
 - [Policy Packs & Developer Extensibility](policy-packs) — Composable, signed Rego/WASM policy packs (`integrity.pack/1`) for developers.
 - [BCC Middleware](bcc_middleware) — FastAPI + OPA/WASM pre-execution intent gating and score push loop.
-- [Integrity Oracle](integrity-oracle) — Rust/Axum deterministic AIS scoring engine on Render and Supabase.
+- [Integrity Oracle](integrity-oracle) — Rust/Axum deterministic AIS scoring engine (canonical, deployed on Google Cloud); Python port held to parity.
 - [Integrity SDK](integrity-sdk) — Python agent library: DIDs, BCC interception, telemetry, and policy pack validation.
 - [Integrity CLI](integrity-cli) — Developer CLI for keys, registration, verification, and vaults.
 - [Contracts](contracts) — Solidity/Foundry primitive suite on Base L2: factory, registries, XNS, and SovereignAgent.
 - [Trust layer](trust-layer) — Integrity Token v2: staking, the latching freeze, unbonding, and the gated execute path.
-- [Integrity Dashboard (Console)](integrity-dashboard) — React/Vite operator window (hosted in `integrity-console`).
-- [Integrity User API (Console)](integrity-userapi) — FastAPI + Postgres account authentication (hosted in `integrity-console`).
-- [Integrity ZKP](integrity-zkp) — Zero-knowledge proving pipeline and circuit definitions.
+- Dashboard and user API live in the separate `integrity-console` repository (see ecosystem topology above); their former wiki pages are archived under `docs/archive/2026-12/wiki/entities/`.
 
 ### Concepts — The AI Agent Control Layer Primitives
 - [The Four Foundational Primitives](foundational-primitives) — Memory, Ownership, Authority, and Reputation.
-- [Agent Primitives (Self-Sovereign Identity)](agent-primitives) — The 7 per-agent smart contracts (`PrimitiveSet`).
-- [Persistent Memory & Genesis Root](agent-memory) — Continuity of the economic agent; registration gating.
-- [Persistent Memory Configuration](persistent-memory) — TrustVault context manager and backend storage adapters.
+- [Agent Primitives (Self-Sovereign Identity)](agent-primitives) — Shared canonical singletons and the SovereignAgent wallet stack (legacy 7-clone `PrimitiveSet` is historical).
+- [Persistent Memory Primitive & Genesis Root](persistent-memory-primitive) — Continuity of the economic agent; registration gating.
+- [Memory Bridge Configuration](memory-bridge-configuration) — TrustVault context manager and backend storage adapters (developer guide).
 - [Decentralized Identifier (DID)](did) — Multibase Ed25519 identity format and fingerprint resolution.
 - [Identity Ceiling & Verification Ladder](identity-ceiling) — Tier-based capability ceilings and elevation.
 
@@ -139,15 +145,14 @@ The Integrity Ecosystem aligns autonomous machine behavior across four specializ
 ### Concepts — Behavioral Gating & Cryptography
 - [Behavioral Commitment Chain (BCC)](bcc) — Intent locking, canonical UUID correlation, and pre-execution interception.
 - [Merkle Batching & State Anchoring](merkle-batching) — Root batching and on-chain state verification.
-- [Zero-Knowledge Proving Pipeline (ZKP)](zkp) — Proof generation and scoring boosts.
+- [Zero-Knowledge Proofs (ZKP) — Current Status](zkp) — Implementation being revisited; verifier interfaces remain in code, testnet verifier placeholder.
 - [ZK-ML Model-Inference Verification](zk-ml-spec) — `[PLANNED]` Verification of private inference.
 
 ### Concepts — Governance, Markets & Verticals
 - [Xibalba Solutions Enterprise](xibalba-solutions-enterprise) — Parent organization, executive leadership, and commercial pillar coordination.
 - [ComplianceGate & Integrity Health](compliance-gate) — Healthcare compliance vertical pack (`packs/hipaa`).
 - [Smart BAA](smart-baa) — Cryptographic Business Associate Agreement escrow.
-- [Integrity Market](integrity-market) — Verifiable prediction and reputation markets.
-- [Governance](governance) — Protocol parameter tuning and dispute slashing.
+- Archived pages (governance, integrity market, former ZKP pipeline, dashboard, user API) were moved out of the wiki on 2026-12-13 to [`docs/archive/2026-12/wiki/`](https://github.com/XibalbaTechSol/integrity-core/blob/main/docs/archive/2026-12/wiki/concepts/governance.md); they are historical record, not current capability.
 - [Xibalba Agent Operating Model](xibalba-agent-operating-model) — Dual-mandate execution architecture.
 - [Testing Strategy](testing-strategy) — 3-tier verification pyramid.
 - [Test-Status Tree Binding](test-status-tree-binding) — Cryptographic test suite attestation.
